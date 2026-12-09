@@ -23,6 +23,10 @@
       --transit-teal: #00a88f;
       --transit-teal-dark: #008c77;
       --transit-ink: #ffffff;
+      --tram-accent: #2563eb;
+      --tram-soft: rgba(37, 99, 235, 0.12);
+      --bus-accent: #00a88f;
+      --bus-soft: rgba(0, 168, 143, 0.12);
       --ok: #059669;
       --ok-soft: #ecfdf5;
       --warn: #d97706;
@@ -43,6 +47,10 @@
       --transit-teal: #10b981;
       --transit-teal-dark: #059669;
       --transit-ink: #071912;
+      --tram-accent: #60a5fa;
+      --tram-soft: rgba(96, 165, 250, 0.16);
+      --bus-accent: #10b981;
+      --bus-soft: rgba(16, 185, 129, 0.16);
       --ok: #34d399;
       --ok-soft: rgba(16, 185, 129, 0.14);
       --warn: #fbbf24;
@@ -86,7 +94,7 @@
     }
 
     .leaflet-control-zoom {
-      margin-top: calc(150px + env(safe-area-inset-top, 0px)) !important;
+      margin-top: calc(168px + env(safe-area-inset-top, 0px)) !important;
       margin-left: 12px !important;
       border: 1px solid var(--line) !important;
       border-radius: 10px !important;
@@ -110,7 +118,7 @@
     }
 
     .top-card {
-      max-width: 560px;
+      max-width: 580px;
       margin: 0 auto;
       background: var(--surface);
       border: 1px solid var(--line);
@@ -136,14 +144,22 @@
     }
 
     .line-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       background: var(--transit-teal);
       color: var(--transit-ink);
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       padding: 4px 9px;
-      border-radius: 7px;
+      border-radius: 8px;
       letter-spacing: -0.01em;
       flex-shrink: 0;
+    }
+
+    .line-tag.is-tram {
+      background: var(--tram-accent);
+      color: #ffffff;
     }
 
     .greet-block { min-width: 0; }
@@ -198,9 +214,48 @@
       font-family: inherit;
     }
 
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .cat-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cat-btn.active[data-cat="all"] {
+      border-color: var(--ink);
+      background: var(--surface-2);
+    }
+
+    .cat-btn.active[data-cat="tram"] {
+      border-color: var(--tram-accent);
+      background: var(--tram-soft);
+      color: var(--tram-accent);
+    }
+
+    .cat-btn.active[data-cat="bus"] {
+      border-color: var(--bus-accent);
+      background: var(--bus-soft);
+      color: var(--bus-accent);
+    }
+
     .top-row-2 {
       display: grid;
-      grid-template-columns: 0.72fr 1fr 1.15fr auto;
+      grid-template-columns: 1.05fr 1fr 1.05fr auto;
       gap: 6px;
     }
 
@@ -250,12 +305,12 @@
     .tranzy-bus-pin {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       background: var(--surface);
       color: var(--ink);
       border: 2px solid var(--transit-teal);
       border-radius: 999px;
-      padding: 2px 7px 2px 3px;
+      padding: 2px 8px 2px 3px;
       font-size: 11px;
       font-weight: 700;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
@@ -263,12 +318,22 @@
       transform: translate(-50%, -50%);
     }
 
+    .tranzy-bus-pin.tram { border-color: var(--tram-accent); }
+
     .tranzy-bus-pin .num {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
       background: var(--transit-teal);
       color: var(--transit-ink);
       border-radius: 999px;
       padding: 1px 6px;
       font-weight: 800;
+    }
+
+    .tranzy-bus-pin.tram .num {
+      background: var(--tram-accent);
+      color: #ffffff;
     }
 
     .tranzy-bus-pin.second { border-color: #f59e0b; }
@@ -303,7 +368,7 @@
     }
 
     .sheet-inner {
-      max-width: 560px;
+      max-width: 580px;
       width: 100%;
       margin: 0 auto;
       padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
@@ -398,6 +463,9 @@
     }
 
     .mini-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       background: var(--transit-teal);
       color: var(--transit-ink);
       font-weight: 800;
@@ -405,6 +473,11 @@
       padding: 2px 7px;
       border-radius: 6px;
       flex-shrink: 0;
+    }
+
+    .mini-line.is-tram {
+      background: var(--tram-accent);
+      color: #ffffff;
     }
 
     .mini-line.alt {
@@ -504,34 +577,6 @@
     }
 
     .log-panel-title { font-size: 0.92rem; font-weight: 700; }
-
-    .menu-box { position: relative; display: inline-flex; gap: 6px; }
-    .menu-drop {
-      display: none;
-      position: absolute;
-      right: 0;
-      top: 32px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 4px;
-      min-width: 145px;
-      box-shadow: var(--shadow);
-      flex-direction: column;
-      z-index: 20;
-    }
-    .menu-drop.open { display: flex; }
-    .menu-drop button {
-      background: transparent;
-      border: none;
-      text-align: left;
-      padding: 7px 10px;
-      font-size: 0.78rem;
-      border-radius: 7px;
-      cursor: pointer;
-    }
-    .menu-drop button:hover { background: var(--surface-2); }
-    .menu-drop button.danger { color: var(--bad); }
 
     .ctx-small { font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; }
 
@@ -634,8 +679,33 @@
         </div>
       </div>
 
+      <div class="cat-tabs" id="categoryTabs" role="group" aria-label="Categorie mijloc de transport">
+        <button type="button" class="cat-btn active" data-cat="all">
+          <span>Toate</span>
+        </button>
+        <button type="button" class="cat-btn" data-cat="tram">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="3" width="14" height="14" rx="3" />
+            <path d="M8 17l-2 4" />
+            <path d="M16 17l2 4" />
+            <path d="M8 8h8" />
+            <path d="M12 1v2" />
+          </svg>
+          <span>Tramvaie</span>
+        </button>
+        <button type="button" class="cat-btn" data-cat="bus">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="13" rx="3" />
+            <path d="M4 11h16" />
+            <circle cx="7.5" cy="17" r="2" />
+            <circle cx="16.5" cy="17" r="2" />
+          </svg>
+          <span>Autobuze</span>
+        </button>
+      </div>
+
       <div class="top-row-2">
-        <select id="linieSelect" aria-label="Linia CTP Iași"></select>
+        <select id="linieSelect" aria-label="Alege linia și tipul de transport"></select>
         <select id="directieSelect" aria-label="Sensul liniei"></select>
         <select id="statieSelect" aria-label="Stația ta"></select>
         <button type="button" id="refreshBtn" title="Actualizează">↻</button>
@@ -703,15 +773,7 @@
       <div class="log-panel" id="logPanel">
         <div class="log-panel-head">
           <div class="log-panel-title" id="logPanelTitle">Am urcat în CTP Iași</div>
-          <div class="menu-box">
-            <button type="button" class="icon-btn" id="menuToggleBtn">Opțiuni (<span id="logCount">0</span>)</button>
-            <div class="menu-drop" id="menuPop">
-              <button type="button" id="exportJsonBtn">Descarcă JSON</button>
-              <button type="button" id="exportCsvBtn">Descarcă CSV</button>
-              <button type="button" class="danger" id="clearLogBtn">Șterge jurnalul</button>
-            </div>
-            <button type="button" class="icon-btn" id="closeLogPanelBtn">Închide</button>
-          </div>
+          <button type="button" class="icon-btn" id="closeLogPanelBtn">Închide</button>
         </div>
 
         <div class="ctx-small" id="drawerCtx">Se preia contextul...</div>
@@ -732,12 +794,12 @@
             <option value="0 locuri / foarte înghesuit">0 locuri / înghesuit</option>
           </select>
           <input type="number" id="seatsNumInput" min="0" max="150" placeholder="Locuri (opț.)" />
-          <input type="text" id="busNoteInput" placeholder="Nr. parc / notă" />
+          <input type="text" id="busNoteInput" placeholder="Numele tău / nr. parc" />
         </div>
 
         <div class="log-save-bar">
           <span class="toast-msg" id="savedToast"></span>
-          <button type="button" class="btn-board" id="saveLogBtn">Salvează</button>
+          <button type="button" class="btn-board" id="saveLogBtn">Trimite</button>
         </div>
 
         <div class="saved-entries" id="logHistory"></div>
@@ -751,10 +813,14 @@
       : "http://127.0.0.1:8000";
     const LINES_API = `${ORIGIN}/api/iasi/linii`;
     const STATUS_API = `${ORIGIN}/api/iasi/status`;
+    const COLLECT_API = `${ORIGIN}/api/iasi/urcari`;
 
-    const LOG_STORAGE_KEY = "ctp_iasi_boarding_logs_v1";
+    const LOG_STORAGE_KEY = "ctp_iasi_my_sent_logs_v1";
     const STATE_STORAGE_KEY = "ctp_iasi_selected_state_v1";
     const THEME_STORAGE_KEY = "linie36_theme_v1";
+
+    const TRAM_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M8 17l-2 4"/><path d="M16 17l2 4"/><path d="M8 8h8"/></svg>`;
+    const BUS_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg>`;
 
     function escapeHtml(value) {
       return String(value ?? "")
@@ -763,6 +829,10 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function isTramLine(lineObj) {
+      return String(lineObj?.route_type) === "0";
     }
 
     function getMapTileUrl() {
@@ -801,6 +871,7 @@
     const refreshBtn = document.getElementById("refreshBtn");
 
     let allLines = [];
+    let activeCategory = "all";
     let currentLineObj = null;
     let currentStopsList = [];
     let manualPloaie = null;
@@ -809,13 +880,75 @@
     let pickedCrowd = "Aglomerat";
     let suggestedStopId = null;
 
-    function updateLineBadges(shortName) {
+    function updateLineBadges(shortName, tramFlag = false) {
       const txt = shortName || "CTP";
-      document.getElementById("lineBadge").textContent = txt;
-      document.getElementById("miniLine1").textContent = txt;
-      document.getElementById("miniLine2").textContent = txt;
-      document.getElementById("logPanelTitle").textContent = `Am urcat în ${txt}`;
+      const badge = document.getElementById("lineBadge");
+      const m1 = document.getElementById("miniLine1");
+      const m2 = document.getElementById("miniLine2");
+      const kindLabel = tramFlag ? "tramvai" : "autobuz";
+      const iconHtml = tramFlag ? TRAM_SVG : BUS_SVG;
+
+      badge.classList.toggle("is-tram", tramFlag);
+      badge.innerHTML = `${iconHtml}<span>${escapeHtml(txt)}</span>`;
+
+      m1.classList.toggle("is-tram", tramFlag);
+      m1.innerHTML = `${iconHtml}<span>${escapeHtml(txt)}</span>`;
+
+      m2.classList.toggle("is-tram", tramFlag);
+      m2.innerHTML = `${iconHtml}<span>${escapeHtml(txt)}</span>`;
+
+      document.getElementById("logPanelTitle").textContent = `Am urcat în ${kindLabel} ${txt}`;
     }
+
+    function renderLineOptions(preferredRouteId = null) {
+      const trams = allLines.filter((l) => isTramLine(l));
+      const buses = allLines.filter((l) => !isTramLine(l));
+
+      const makeOpt = (l) => {
+        const prefix = isTramLine(l) ? "Tramvai" : "Bus";
+        const routeSuffix = l.long_name ? ` · ${l.long_name}` : "";
+        return `<option value="${escapeHtml(l.route_id)}">${prefix} ${escapeHtml(l.short_name)}${escapeHtml(routeSuffix)}</option>`;
+      };
+
+      let html = "";
+      if (activeCategory === "all" || activeCategory === "tram") {
+        if (trams.length) {
+          html += `<optgroup label="Tramvaie CTP Iași">${trams.map(makeOpt).join("")}</optgroup>`;
+        }
+      }
+      if (activeCategory === "all" || activeCategory === "bus") {
+        if (buses.length) {
+          html += `<optgroup label="Autobuze CTP Iași">${buses.map(makeOpt).join("")}</optgroup>`;
+        }
+      }
+
+      linieSelect.innerHTML = html;
+
+      const options = Array.from(linieSelect.options);
+      if (preferredRouteId && options.some((o) => o.value === preferredRouteId)) {
+        linieSelect.value = preferredRouteId;
+      } else if (options.length) {
+        linieSelect.value = options[0].value;
+      }
+    }
+
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCategory = btn.dataset.cat || "all";
+        document.querySelectorAll(".cat-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        renderLineOptions(linieSelect.value);
+        const found = allLines.find((l) => l.route_id === linieSelect.value);
+        if (found) {
+          populateDirections(found);
+          saveCurrentState();
+          hasFitted = false;
+          detectNearestStation();
+          fetchStatus();
+        }
+      });
+    });
 
     function updateGreeting(stationName) {
       const h = new Date().getHours();
@@ -859,10 +992,12 @@
 
     function populateDirections(lineObj, preferredDir = null, preferredStop = null) {
       currentLineObj = lineObj;
-      updateLineBadges(lineObj.short_name);
+      updateLineBadges(lineObj.short_name, isTramLine(lineObj));
       const dirs = lineObj.directions || [];
+      const kindWord = isTramLine(lineObj) ? "Tramvai" : "Bus";
+
       directieSelect.innerHTML = dirs
-        .map((d) => `<option value="${escapeHtml(d.key)}">${escapeHtml(d.label)}</option>`)
+        .map((d) => `<option value="${escapeHtml(d.key)}">${kindWord}: ${escapeHtml(d.label)}</option>`)
         .join("");
 
       if (preferredDir && dirs.some((d) => d.key === preferredDir)) {
@@ -877,7 +1012,7 @@
       currentStopsList = dirObj ? (dirObj.stops || []) : [];
 
       statieSelect.innerHTML = currentStopsList
-        .map((s) => `<option value="${escapeHtml(s.id)}">${s.index}. ${escapeHtml(s.nume)}</option>`)
+        .map((s) => `<option value="${escapeHtml(s.id)}">Stația ${s.index}: ${escapeHtml(s.nume)}</option>`)
         .join("");
 
       if (preferredStop) {
@@ -985,6 +1120,8 @@
       const seen = new Set();
       const stObj = getSelectedStopObj();
       const bounds = stObj ? [[stObj.lat, stObj.lon]] : [];
+      const tramFlag = Boolean(currentLineObj && isTramLine(currentLineObj));
+      const iconSvg = tramFlag ? TRAM_SVG : BUS_SVG;
 
       (buses || []).forEach((b, idx) => {
         if (typeof b.lat !== "number" || typeof b.lon !== "number") return;
@@ -996,15 +1133,20 @@
         const isFirst = idx === 0;
         const label = escapeHtml(b.label || id);
         const etaText = typeof b.eta_min === "number" ? `${escapeHtml(b.eta_min)}m` : "live";
+        const pinClasses = [
+          "tranzy-bus-pin",
+          tramFlag ? "tram" : "bus",
+          isFirst ? "" : "second",
+        ].filter(Boolean).join(" ");
 
         const icon = L.divIcon({
           className: "",
-          html: `<div class="tranzy-bus-pin ${isFirst ? "" : "second"}"><span class="num">${escapeHtml(lineShort)}</span><span>#${label} · ${etaText}</span></div>`,
+          html: `<div class="${pinClasses}"><span class="num">${iconSvg}<span>${escapeHtml(lineShort)}</span></span><span>#${label} · ${etaText}</span></div>`,
           iconSize: [0, 0],
         });
 
         const pop =
-          `<strong>Linia ${escapeHtml(lineShort)} (#${label})</strong><br>` +
+          `<strong>${tramFlag ? "Tramvai" : "Autobuz"} ${escapeHtml(lineShort)} (#${label})</strong><br>` +
           `${escapeHtml(b.model || "")}<br>` +
           `${escapeHtml(humanCrowdLabel(b.grad_ocupare_procent, b))}` +
           (typeof b.eta_min === "number" ? `<br>Ajunge în ~${escapeHtml(b.eta_min)} min (${escapeHtml(b.distanta_km ?? "")} km)` : "");
@@ -1032,7 +1174,7 @@
 
       if (!hasFitted && bounds.length > 1) {
         busMap.fitBounds(bounds, {
-          paddingTopLeft: [24, 130],
+          paddingTopLeft: [24, 150],
           paddingBottomRight: [24, 270],
           maxZoom: 14,
         });
@@ -1065,9 +1207,11 @@
       const b2 = data.al_doilea_autobuz;
       const lineShort = data.linie || "";
       const stName = data.statie || "";
+      const tramFlag = Boolean(currentLineObj && isTramLine(currentLineObj));
+      const kindText = tramFlag ? "tramvai" : "autobuz";
 
       if (!b1) {
-        return `Acum nu vine niciun ${lineShort} spre tine la ${stName}.`;
+        return `Acum nu vine niciun ${kindText} ${lineShort} spre tine la ${stName}.`;
       }
 
       const busIntro = b1.categorie === "MIC" ? `Vine unul mic (#${b1.label})` : `Vine #${b1.label}`;
@@ -1080,7 +1224,7 @@
         return `${busIntro} (capacitate mai mică) în ~${b1.eta_min} min — s-ar putea să fie strâns.`;
       }
 
-      return `Ajunge în ~${b1.eta_min} min${b1.in_capat_plecare ? " (acum stă la capăt)" : ""} · ${b1.model || lineShort}.`;
+      return `Ajunge în ~${b1.eta_min} min${b1.in_capat_plecare ? " (acum stă la capăt)" : ""} · ${b1.model || `${tramFlag ? "Tramvai" : "Autobuz"} ${lineShort}`}.`;
     }
 
     async function fetchStatus() {
@@ -1103,7 +1247,7 @@
         if (!data.ok) throw new Error(data.error || "Eroare");
 
         lastData = data;
-        updateLineBadges(data.linie);
+        updateLineBadges(data.linie, Boolean(currentLineObj && isTramLine(currentLineObj)));
         ploaieCheck.checked = Boolean(data.ploaie);
         cursuriCheck.checked = Boolean(data.cursuri);
 
@@ -1114,7 +1258,7 @@
 
         dot.className = "dot live";
         const allBuses = data.toate_autobuzele_traseu || [];
-        statusText.textContent = `${allBuses.length} pe traseu`;
+        statusText.textContent = `${allBuses.length} pe sens`;
         document.getElementById("lastUpdate").textContent = data.ora_locala ? data.ora_locala.slice(0, 5) : "--:--";
 
         const b1 = data.primul_autobuz;
@@ -1173,7 +1317,6 @@
     }
 
     const logPanel = document.getElementById("logPanel");
-    const menuPop = document.getElementById("menuPop");
 
     document.getElementById("toggleLogPanelBtn").addEventListener("click", () => {
       updateDrawerContext();
@@ -1181,15 +1324,8 @@
     });
 
     document.getElementById("closeLogPanelBtn").addEventListener("click", () => {
-      menuPop.classList.remove("open");
       logPanel.classList.remove("open");
     });
-
-    document.getElementById("menuToggleBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      menuPop.classList.toggle("open");
-    });
-    document.addEventListener("click", () => menuPop.classList.remove("open"));
 
     function currentContext() {
       const now = new Date();
@@ -1247,12 +1383,11 @@
 
     function paintLogs() {
       const logs = readLogs();
-      document.getElementById("logCount").textContent = String(logs.length);
       document.getElementById("fabCount").textContent = String(logs.length);
 
       const box = document.getElementById("logHistory");
       if (!logs.length) {
-        box.innerHTML = `<div class="saved-sub">Nicio urcare notată încă.</div>`;
+        box.innerHTML = `<div class="saved-sub">Trimiterile tale apar aici (datele comune le vezi doar tu la server).</div>`;
         return;
       }
 
@@ -1260,44 +1395,26 @@
         .slice()
         .reverse()
         .map((r) => {
-          const safeId = escapeHtml(r.id);
           const safeLinie = escapeHtml(r.linie || "");
           const safeOra = escapeHtml(String(r.ora || "").slice(0, 5));
           const safeStatie = escapeHtml(r.statie);
           const safeLabel = escapeHtml(r.aglomerat_label);
           const safeSeats = escapeHtml(r.locuri_estimare);
-          const numTxt = r.locuri_libere_num !== null && r.locuri_libere_num !== ""
-            ? ` (~${escapeHtml(r.locuri_libere_num)} libere)`
-            : "";
-          const extra = [
-            r.ploaie ? "ploaie" : null,
-            r.este_vacanta ? "vacanță" : r.cursuri ? "cursuri" : null,
-            r.bus_nr ? `#${escapeHtml(r.bus_nr)}` : null,
-            r.nota ? escapeHtml(r.nota) : null,
-          ].filter(Boolean).join(" · ");
+          const syncBadge = r.synced ? "trimis" : "în așteptare";
 
           return `
             <div class="saved-item">
               <div>
                 <strong>[${safeLinie}] ${safeOra}</strong> · ${safeStatie} — <strong>${safeLabel}</strong>
-                <div class="saved-sub">${safeSeats}${numTxt}${extra ? ` · ${extra}` : ""}</div>
+                <div class="saved-sub">${safeSeats} · ${escapeHtml(syncBadge)}</div>
               </div>
-              <button type="button" class="icon-btn" data-del-id="${safeId}">✕</button>
             </div>
           `;
         })
         .join("");
-
-      box.querySelectorAll("[data-del-id]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-del-id");
-          writeLogs(readLogs().filter((x) => String(x.id) !== id));
-          paintLogs();
-        });
-      });
     }
 
-    document.getElementById("saveLogBtn").addEventListener("click", () => {
+    document.getElementById("saveLogBtn").addEventListener("click", async () => {
       const c = currentContext();
       const seatsEst = document.getElementById("seatsEstSelect").value;
       const seatsNumRaw = document.getElementById("seatsNumInput").value.trim();
@@ -1305,13 +1422,20 @@
 
       let busNr = c.bus_apropiat_label || "";
       let nota = "";
+      let contributor = "anonim";
       if (rawNote) {
-        if (/^#?\d{3,5}$/.test(rawNote)) busNr = rawNote.replace(/^#/, "");
-        else nota = rawNote;
+        if (/^#?\d{3,5}$/.test(rawNote)) {
+          busNr = rawNote.replace(/^#/, "");
+        } else if (rawNote.includes("/")) {
+          const parts = rawNote.split("/");
+          contributor = parts[0].trim() || "anonim";
+          nota = parts.slice(1).join("/").trim();
+        } else {
+          contributor = rawNote;
+        }
       }
 
-      const logs = readLogs();
-      logs.push({
+      const entry = {
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         ...c,
         aglomerat: !pickedCrowd.startsWith("Liber") && !pickedCrowd.startsWith("Moderat"),
@@ -1320,55 +1444,37 @@
         locuri_libere_num: seatsNumRaw === "" ? null : Number(seatsNumRaw),
         bus_nr: busNr,
         nota,
-      });
+        contributor,
+        synced: false,
+      };
+
+      const logs = readLogs();
+      logs.push(entry);
       writeLogs(logs);
       paintLogs();
 
+      const toast = document.getElementById("savedToast");
+      try {
+        const resp = await fetch(COLLECT_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry),
+        });
+        if (resp.ok) {
+          entry.synced = true;
+          writeLogs(logs);
+          paintLogs();
+          toast.textContent = "Trimis în baza ta de date.";
+        } else {
+          toast.textContent = "Salvat local (reîncerc).";
+        }
+      } catch (_) {
+        toast.textContent = "Salvat local (fără conexiune).";
+      }
+
       document.getElementById("seatsNumInput").value = "";
       document.getElementById("busNoteInput").value = "";
-      const toast = document.getElementById("savedToast");
-      toast.textContent = "Notat.";
-      setTimeout(() => { toast.textContent = ""; }, 2200);
-    });
-
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(readLogs(), null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `ctp_iasi_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const logs = readLogs();
-      if (!logs.length) return;
-      const cols = [
-        "data", "ora", "zi_saptamana", "linie", "statie", "sens_label",
-        "ploaie", "cursuri", "este_weekend", "este_vacanta",
-        "aglomerat", "aglomerat_label", "locuri_estimare", "locuri_libere_num",
-        "bus_nr", "estimare_model_procent", "nota"
-      ];
-      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const csv = [cols.join(","), ...logs.map((r) => cols.map((k) => esc(r[k])).join(","))].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `ctp_iasi_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("clearLogBtn").addEventListener("click", () => {
-      const logs = readLogs();
-      if (!logs.length) return;
-      if (confirm(`Ștergi toate cele ${logs.length} înregistrări?`)) {
-        writeLogs([]);
-        paintLogs();
-      }
-      menuPop.classList.remove("open");
+      setTimeout(() => { toast.textContent = ""; }, 2600);
     });
 
     linieSelect.addEventListener("change", () => {
@@ -1424,16 +1530,14 @@
           throw new Error(json.error || "Nu am putut încărca liniile.");
         }
         allLines = json.linii;
-        linieSelect.innerHTML = allLines
-          .map((l) => `<option value="${escapeHtml(l.route_id)}">${escapeHtml(l.short_name)}</option>`)
-          .join("");
 
         const saved = loadSavedState();
         let initialLine = saved ? allLines.find((l) => l.route_id === saved.route_id) : null;
         if (!initialLine) {
           initialLine = allLines.find((l) => l.short_name === "36") || allLines[0];
         }
-        linieSelect.value = initialLine.route_id;
+
+        renderLineOptions(initialLine.route_id);
         populateDirections(initialLine, saved?.directie || null, saved?.statie || "Zimbru");
         detectNearestStation();
         await fetchStatus();
