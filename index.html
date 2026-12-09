@@ -3,64 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" id="themeColorMeta" content="#0f1216" />
+  <meta name="theme-color" id="themeColorMeta" content="#f7f3ed" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>CTP Iași Live — Vine și pot urca?</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>CTP Iași — Când vine și cât de plin e</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
-      --bg: #eef2f6;
-      --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --ink: #0f172a;
-      --muted: #475569;
-      --placeholder: #64748b;
-      --line: #cbd5e1;
-      --transit-teal: #00897b;
-      --transit-teal-dark: #00695c;
-      --transit-ink: #ffffff;
-      --tram-accent: #1d4ed8;
-      --tram-soft: rgba(29, 78, 216, 0.12);
-      --bus-accent: #00897b;
-      --bus-soft: rgba(0, 137, 123, 0.12);
-      --ok: #047857;
-      --ok-soft: #d1fae5;
-      --warn: #b45309;
-      --warn-soft: #fef3c7;
-      --bad: #b91c1c;
-      --bad-soft: #fee2e2;
-      --shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
-      --sheet-shadow: 0 -6px 24px rgba(15, 23, 42, 0.14);
+      --bg: #f7f3ed;
+      --surface: #fffdf9;
+      --surface-soft: rgba(255, 253, 249, 0.92);
+      --ink: #1e1918;
+      --muted: #5c514e;
+      --placeholder: #7a6e6a;
+      --hairline: rgba(30, 25, 24, 0.12);
+      --accent: #7a2334;
+      --accent-dark: #5c1826;
+      --accent-soft: rgba(122, 35, 52, 0.11);
+      --on-accent: #fffdf9;
+      --shadow: 0 10px 28px rgba(30, 25, 24, 0.12);
+      --sheet-shadow: 0 -10px 32px rgba(30, 25, 24, 0.14);
     }
 
     body.dark {
-      --bg: #0f1216;
-      --surface: #181c22;
-      --surface-2: #232933;
-      --ink: #f8fafc;
-      --muted: #cbd5e1;
-      --placeholder: #94a3b8;
-      --line: #334155;
-      --transit-teal: #10b981;
-      --transit-teal-dark: #059669;
-      --transit-ink: #052e16;
-      --tram-accent: #60a5fa;
-      --tram-soft: rgba(96, 165, 250, 0.18);
-      --bus-accent: #10b981;
-      --bus-soft: rgba(16, 185, 129, 0.18);
-      --ok: #34d399;
-      --ok-soft: rgba(16, 185, 129, 0.16);
-      --warn: #fbbf24;
-      --warn-soft: rgba(251, 191, 36, 0.16);
-      --bad: #f87171;
-      --bad-soft: rgba(248, 113, 113, 0.16);
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      --sheet-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55);
+      --bg: #161314;
+      --surface: #201b1d;
+      --surface-soft: rgba(32, 27, 29, 0.94);
+      --ink: #f7f2ee;
+      --muted: #c4b8b4;
+      --placeholder: #9c8f8b;
+      --hairline: rgba(247, 242, 238, 0.14);
+      --accent: #d6687c;
+      --accent-dark: #e27e91;
+      --accent-soft: rgba(214, 104, 124, 0.18);
+      --on-accent: #1b1113;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+      --sheet-shadow: 0 -12px 36px rgba(0, 0, 0, 0.56);
     }
 
     * {
@@ -74,13 +56,12 @@
       height: 100dvh;
       width: 100vw;
       overflow: hidden;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--ink);
     }
 
-    input::placeholder,
-    textarea::placeholder {
+    input::placeholder {
       color: var(--placeholder);
       opacity: 1;
     }
@@ -94,202 +75,80 @@
       background: var(--bg);
     }
 
+    body:not(.dark) #busMap .leaflet-tile-pane {
+      filter: sepia(0.14) saturate(0.92) brightness(1.02);
+    }
+
     body.dark #busMap .leaflet-tile-pane {
-      filter: brightness(0.76) contrast(1.08) saturate(0.88);
+      filter: brightness(0.72) contrast(1.06) saturate(0.78);
     }
 
     .leaflet-top.leaflet-left {
-      top: calc(182px + env(safe-area-inset-top, 0px)) !important;
-      left: 10px !important;
+      top: calc(146px + env(safe-area-inset-top, 0px)) !important;
+      left: 12px !important;
     }
 
     .leaflet-control-zoom {
-      border: 1px solid var(--line) !important;
-      border-radius: 10px !important;
+      border: 1px solid var(--hairline) !important;
+      border-radius: 12px !important;
       overflow: hidden;
       box-shadow: var(--shadow) !important;
       margin: 0 !important;
     }
 
     .leaflet-control-zoom a {
-      width: 44px !important;
-      height: 44px !important;
-      line-height: 44px !important;
-      font-size: 18px !important;
+      width: 40px !important;
+      height: 40px !important;
+      line-height: 40px !important;
+      font-size: 17px !important;
       background: var(--surface) !important;
       color: var(--ink) !important;
-      border-bottom: 1px solid var(--line) !important;
+      border-bottom: 1px solid var(--hairline) !important;
     }
 
     .leaflet-control-zoom a:last-child { border-bottom: none !important; }
 
-    .top-overlay {
+    .top-bar {
       position: fixed;
-      top: max(8px, env(safe-area-inset-top));
-      left: 10px;
-      right: 10px;
+      top: max(10px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
       z-index: 500;
       pointer-events: none;
     }
 
-    .top-card {
-      max-width: 600px;
+    .top-pill {
+      max-width: 560px;
       margin: 0 auto;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
+      background: var(--surface-soft);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
       padding: 8px 10px;
       box-shadow: var(--shadow);
       pointer-events: auto;
     }
 
-    .top-row-1 {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .brand-inline {
+    .top-line-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      min-width: 0;
+      gap: 6px;
     }
 
-    .line-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--transit-teal);
-      color: var(--transit-ink);
+    .line-chip {
+      background: var(--accent);
+      color: var(--on-accent);
+      font-family: "Fraunces", serif;
       font-weight: 800;
-      font-size: 0.88rem;
-      padding: 4px 8px;
-      border-radius: 8px;
-      flex-shrink: 0;
-    }
-
-    .line-tag.is-tram {
-      background: var(--tram-accent);
-      color: #ffffff;
-    }
-
-    .greet-block { min-width: 0; }
-    .greet-title {
-      font-size: 0.84rem;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .greet-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .top-tools {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--muted);
-      padding: 5px 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--warn);
-    }
-    .dot.live { background: var(--ok); }
-    .dot.err { background: var(--bad); }
-
-    .icon-btn {
-      background: var(--surface-2);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      min-height: 40px;
-      padding: 6px 10px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
+      font-size: 1rem;
+      min-width: 42px;
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 11px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-    }
-
-    .top-row-1 .icon-btn {
-      min-height: 36px;
-      padding: 4px 9px;
-    }
-
-    .cat-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .cat-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      min-height: 38px;
-      background: var(--surface-2);
-      border: 1.5px solid var(--line);
-      border-radius: 9px;
-      padding: 5px 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .cat-btn.active[data-cat="all"] {
-      border-color: var(--ink);
-      background: var(--surface);
-    }
-    .cat-btn.active[data-cat="tram"] {
-      border-color: var(--tram-accent);
-      background: var(--tram-soft);
-      color: var(--tram-accent);
-    }
-    .cat-btn.active[data-cat="bus"] {
-      border-color: var(--bus-accent);
-      background: var(--bus-soft);
-      color: var(--bus-accent);
-    }
-
-    .selectors-grid {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 6px;
-    }
-
-    .dir-stop-row {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      flex-shrink: 0;
     }
 
     select, input, button {
@@ -297,1179 +156,726 @@
       color: var(--ink);
     }
 
-    .selectors-grid select {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 7px 9px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      min-height: 44px;
+    .line-select {
+      flex: 0 0 auto;
+      min-width: 74px;
+      height: 36px;
+      background: transparent;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
-      min-width: 0;
+      padding: 0 4px;
     }
 
-    .refresh-btn {
-      width: 44px;
-      min-height: 44px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      font-size: 1.05rem;
+    .stop-select {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      background: transparent;
+      border: none;
+      border-left: 1px solid var(--hairline);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0 6px 0 8px;
+      cursor: pointer;
+    }
+
+    .mini-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
-    .gps-strip {
-      display: none;
-      margin-top: 6px;
-      padding: 6px 9px;
-      background: var(--ok-soft);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      font-size: 0.75rem;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .gps-strip.show { display: flex; }
-
-    .gps-strip button {
-      background: var(--transit-teal);
-      color: var(--transit-ink);
-      border: none;
-      border-radius: 7px;
-      min-height: 36px;
-      padding: 5px 10px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .contextual-banner {
-      display: none;
-      margin-top: 6px;
-      padding: 7px 10px;
-      border-radius: 9px;
-      background: var(--ok-soft);
-      border: 1px solid var(--line);
-      font-size: 0.76rem;
-      font-weight: 600;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .contextual-banner.show { display: flex; }
-
-    .contextual-banner button {
-      background: var(--transit-teal);
-      color: var(--transit-ink);
-      border: none;
-      border-radius: 7px;
-      min-height: 34px;
-      padding: 4px 10px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .tranzy-bus-pin {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--surface);
-      color: var(--ink);
-      border: 2px solid var(--transit-teal);
-      border-radius: 999px;
-      padding: 2px 7px 2px 3px;
-      font-size: 11px;
-      font-weight: 700;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
-      white-space: nowrap;
-      transform: translate(-50%, 10px);
-    }
-
-    .tranzy-bus-pin.tram { border-color: var(--tram-accent); }
-
-    .tranzy-bus-pin .num {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: var(--transit-teal);
-      color: var(--transit-ink);
-      border-radius: 999px;
-      padding: 1px 5px;
-      font-weight: 800;
-    }
-
-    .tranzy-bus-pin.tram .num {
-      background: var(--tram-accent);
-      color: #ffffff;
-    }
-
-    .tranzy-bus-pin.second { border-color: #d97706; }
-    .tranzy-bus-pin.second .num { background: #d97706; color: #ffffff; }
-
-    .tranzy-stop-pill {
-      background: #0f172a;
-      color: #ffffff;
-      border: 1.5px solid #ffffff;
-      border-radius: 7px;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-      transform: translate(-50%, -145%);
-    }
-
-    .bottom-sheet {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 600;
-      background: var(--surface);
-      border-top: 1px solid var(--line);
-      border-top-left-radius: 18px;
-      border-top-right-radius: 18px;
-      box-shadow: var(--sheet-shadow);
-      max-height: 84vh;
+    .sub-strip {
+      margin-top: 4px;
+      padding: 0 4px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
     }
 
-    .bottom-sheet.collapsed .collapsible-body,
-    .bottom-sheet.reporting-open .collapsible-body {
-      display: none;
-    }
-
-    .sheet-inner {
-      max-width: 600px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 6px 14px calc(12px + env(safe-area-inset-bottom));
-      overflow-y: auto;
-    }
-
-    .handle-btn {
-      width: 100%;
+    .dir-select {
+      flex: 1;
+      min-width: 0;
       background: transparent;
       border: none;
-      min-height: 34px;
-      padding: 3px 0 5px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .grab-bar {
-      width: 44px;
-      height: 5px;
-      border-radius: 999px;
-      background: var(--line);
-    }
-
-    .handle-hint {
-      font-size: 0.7rem;
       color: var(--muted);
-      font-weight: 600;
-    }
-
-    .answer-block {
-      padding-bottom: 9px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .answer-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .answer-main {
-      font-size: 1.18rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-    }
-
-    .eta-chip {
-      background: var(--ok-soft);
-      color: var(--ok);
-      border-radius: 11px;
-      padding: 6px 10px;
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .eta-chip.wait { background: var(--warn-soft); color: var(--warn); }
-    .eta-chip.bad { background: var(--bad-soft); color: var(--bad); }
-
-    .eta-min {
-      font-size: 1.15rem;
-      font-weight: 800;
-      line-height: 1.1;
-    }
-
-    .eta-dist {
-      font-size: 0.68rem;
-      font-weight: 600;
-    }
-
-    .answer-reason {
-      margin-top: 5px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.38;
-    }
-
-    .confidence-pill {
-      display: inline-block;
-      margin-top: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      color: var(--ink);
-    }
-
-    .confidence-pill.live-source {
-      background: var(--ok-soft);
-      color: var(--ok);
-    }
-
-    .arrivals-list {
-      padding: 6px 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .arrival-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 0;
-      font-size: 0.82rem;
-    }
-
-    .arrival-row + .arrival-row { border-top: 1px solid var(--line); }
-
-    .arrival-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .mini-line {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--transit-teal);
-      color: var(--transit-ink);
-      font-weight: 800;
       font-size: 0.74rem;
-      padding: 3px 7px;
-      border-radius: 6px;
-      flex-shrink: 0;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 2px 0;
     }
 
-    .mini-line.is-tram {
-      background: var(--tram-accent);
-      color: #ffffff;
-    }
-
-    .mini-line.alt {
-      background: var(--surface-2);
-      color: var(--ink);
-      border: 1px solid var(--line);
-    }
-
-    .arrival-info { min-width: 0; }
-    .arrival-title {
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .arrival-sub {
-      font-size: 0.73rem;
-      color: var(--muted);
-    }
-
-    .arrival-time {
-      font-weight: 700;
-      font-size: 0.86rem;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .legend-line {
-      padding: 6px 0;
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+    .clock-tiny {
       font-size: 0.72rem;
       color: var(--muted);
+      white-space: nowrap;
     }
 
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .swatch {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .sheet-footer {
-      padding-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .toggles-inline {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .nudge-pill {
+      display: none;
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      background: var(--accent-soft);
       font-size: 0.76rem;
-      color: var(--muted);
-      flex-wrap: wrap;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .toggles-inline label {
+    .nudge-pill.show { display: flex; }
+
+    .nudge-pill button {
+      background: var(--accent);
+      color: var(--on-accent);
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .map-bus-dot {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      min-height: 44px;
-      padding: 0 4px;
-      cursor: pointer;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--on-accent);
+      border: 2.5px solid var(--surface);
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(30, 25, 24, 0.28);
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+    }
+
+    .map-bus-dot.secondary {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .map-stop-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2.5px solid var(--surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      transform: translate(-50%, -50%);
+    }
+
+    .bottom-card {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 600;
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 22px;
+      box-shadow: var(--sheet-shadow);
+      padding: 8px 16px 14px;
+      transition: transform 0.16s ease;
+    }
+
+    .bottom-card.compact .main-view { display: none; }
+    .bottom-card.reporting .main-view { display: none; }
+    .bottom-card:not(.reporting) .report-view { display: none; }
+
+    .drag-handle {
+      width: 100%;
+      height: 24px;
+      background: transparent;
+      border: none;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drag-bar {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--hairline);
+    }
+
+    .hero-arrival {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 0 10px;
+    }
+
+    .hero-time {
+      font-family: "Fraunces", serif;
+      font-size: clamp(2.35rem, 9vw, 3.15rem);
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
       color: var(--ink);
+    }
+
+    .hero-caption {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
       font-weight: 500;
     }
 
-    .toggles-inline input[type="checkbox"] {
-      accent-color: var(--transit-teal);
-      width: 18px;
-      height: 18px;
-      cursor: pointer;
-    }
-
-    .clock-badge {
-      font-size: 0.72rem;
+    .hero-next {
+      text-align: right;
+      font-size: 0.78rem;
       color: var(--muted);
-    }
-
-    .action-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-board {
-      background: var(--transit-teal);
-      color: var(--transit-ink);
-      border: none;
-      border-radius: 10px;
-      min-height: 44px;
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .btn-board:hover { background: var(--transit-teal-dark); }
-
-    .btn-board:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-dropoff {
-      background: var(--surface-2);
-      color: var(--ink);
-      border: 1.5px solid var(--line);
-      border-radius: 10px;
-      min-height: 44px;
-      padding: 8px 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .count-pill {
-      background: rgba(0, 0, 0, 0.18);
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-    }
-
-    .log-panel {
-      display: none;
       padding-bottom: 4px;
     }
 
-    .log-panel.open { display: block; }
-
-    .log-panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .log-panel-title { font-size: 0.96rem; font-weight: 800; }
-
-    .mode-vehicle-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .mode-btn {
-      min-height: 40px;
-      border-radius: 9px;
-      border: 1.5px solid var(--line);
-      background: var(--surface-2);
-      font-size: 0.78rem;
+    .hero-next strong {
+      color: var(--ink);
       font-weight: 700;
-      cursor: pointer;
     }
 
-    .mode-btn.active {
-      border-color: var(--transit-teal);
-      background: var(--ok-soft);
-      color: var(--ok);
-    }
-
-    .vehicle-confirm-row {
+    .crowd-meter-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      padding: 6px 9px;
-      border-radius: 9px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      font-size: 0.76rem;
+      gap: 12px;
+      padding: 10px 0 12px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
     }
 
-    .vehicle-confirm-row select {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      padding: 5px 8px;
-      font-size: 0.76rem;
+    .crowd-label {
+      font-size: 0.94rem;
       font-weight: 700;
-      min-height: 34px;
+      line-height: 1.25;
     }
 
-    .ctx-line {
+    .crowd-context {
       font-size: 0.75rem;
       color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      margin-top: 2px;
     }
 
-    .gps-badge {
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .gps-badge.verified { color: var(--ok); }
-
-    .obs-picks {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    @media (max-width: 440px) {
-      .obs-picks { grid-template-columns: 1fr; }
-    }
-
-    .obs-btn {
-      background: var(--surface-2);
-      border: 2px solid var(--line);
-      border-radius: 11px;
-      min-height: 54px;
-      padding: 8px 11px;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2px;
-    }
-
-    .obs-top {
-      display: flex;
+    .people-meter {
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 0.82rem;
-      font-weight: 800;
-    }
-
-    .obs-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
+      gap: 4px;
       flex-shrink: 0;
     }
 
-    .obs-desc {
-      font-size: 0.71rem;
+    .person-pip {
+      width: 14px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1.5px solid var(--ink);
+      opacity: 0.22;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .person-pip.filled {
+      opacity: 1;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .card-actions {
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-primary-report {
+      flex: 1;
+      height: 46px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary-report:hover { background: var(--accent-dark); }
+
+    .btn-secondary-soft {
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--hairline);
+      background: transparent;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .report-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .report-title {
+      font-family: "Fraunces", serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .presence-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
       color: var(--muted);
-      padding-left: 18px;
+      margin-bottom: 10px;
     }
 
-    .obs-btn.active[data-obs="scaune_libere"] {
-      border-color: #059669;
-      background: rgba(5, 150, 105, 0.14);
-    }
-    .obs-btn.active[data-obs="scaune_ocupate"] {
-      border-color: #0284c7;
-      background: rgba(2, 132, 199, 0.14);
-    }
-    .obs-btn.active[data-obs="in_picioare_spatiu"] {
-      border-color: #d97706;
-      background: rgba(217, 119, 6, 0.16);
-    }
-    .obs-btn.active[data-obs="inghesuit"] {
-      border-color: #dc2626;
-      background: rgba(220, 38, 38, 0.16);
+    .link-subtle {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 0;
     }
 
-    .quick-tags-bar {
+    .vehicle-picker-inline {
+      display: none;
+      margin-bottom: 10px;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.78rem;
+    }
+
+    .vehicle-picker-inline.show { display: flex; }
+
+    .vehicle-picker-inline select {
+      flex: 1;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+      padding: 0 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .choices-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .choice-tile {
+      min-height: 60px;
+      border-radius: 15px;
+      border: 1.5px solid var(--hairline);
+      background: var(--bg);
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .choice-tile.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .choice-bars {
+      display: inline-flex;
+      gap: 2px;
+      align-items: flex-end;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .choice-bars i {
+      display: block;
+      width: 4px;
+      border-radius: 2px;
+      background: var(--accent);
+      opacity: 0.25;
+    }
+
+    .choice-bars i:nth-child(1) { height: 6px; }
+    .choice-bars i:nth-child(2) { height: 10px; }
+    .choice-bars i:nth-child(3) { height: 13px; }
+    .choice-bars i:nth-child(4) { height: 16px; }
+
+    .choice-tile[data-level="1"] .choice-bars i:nth-child(-n+1),
+    .choice-tile[data-level="2"] .choice-bars i:nth-child(-n+2),
+    .choice-tile[data-level="3"] .choice-bars i:nth-child(-n+3),
+    .choice-tile[data-level="4"] .choice-bars i {
+      opacity: 1;
+    }
+
+    .after-pick-extras {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .after-pick-extras.show { display: block; }
+
+    .tags-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 8px;
     }
 
-    .qtag-btn {
-      min-height: 34px;
-      padding: 4px 10px;
+    .tag-chip {
+      height: 30px;
+      padding: 0 10px;
       border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      background: transparent;
       font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .qtag-btn.active {
-      border-color: var(--transit-teal);
-      background: var(--ok-soft);
-      color: var(--ok);
+    .tag-chip.active {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
     }
 
-    .note-row {
+    .detail-input {
+      display: none;
+      width: 100%;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+      padding: 0 10px;
+      font-size: 0.82rem;
       margin-bottom: 8px;
     }
 
-    .note-input {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 0.82rem;
-      min-height: 42px;
-    }
+    .detail-input.show { display: block; }
 
-    .log-save-bar {
+    .report-footer {
+      margin-top: 10px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
 
-    .confirm-box {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: var(--ok-soft);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      font-size: 0.78rem;
-      font-weight: 600;
-      display: none;
-    }
-
-    .confirm-box.show { display: block; }
-    .confirm-box.warn { background: var(--warn-soft); }
-
-    .confirm-actions {
-      margin-top: 6px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .mini-action-btn {
-      min-height: 32px;
-      padding: 4px 9px;
-      border-radius: 7px;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      font-size: 0.73rem;
+    .btn-send {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .saved-entries {
-      margin-top: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 100px;
-      overflow-y: auto;
+    .btn-send:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
-    .saved-item {
-      padding: 7px 9px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      font-size: 0.76rem;
-    }
-
-    .saved-sub { font-size: 0.71rem; color: var(--muted); }
-
-    .gdpr-box {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      font-size: 0.71rem;
-      color: var(--muted);
-      line-height: 1.4;
-      display: flex;
+    .toast-bar {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      font-size: 0.8rem;
+      font-weight: 600;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+      gap: 10px;
     }
+
+    .toast-bar.show { display: flex; }
+
+    .bottom-links {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .gdpr-note {
+      display: none;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .gdpr-note.show { display: block; }
   </style>
 </head>
 <body>
   <div id="busMap"></div>
 
-  <div class="top-overlay">
-    <div class="top-card">
-      <div class="top-row-1">
-        <div class="brand-inline">
-          <span class="line-tag" id="lineBadge">36</span>
-          <div class="greet-block">
-            <div class="greet-title" id="greetingText">Bună ziua!</div>
-            <div class="greet-sub" id="dayMeta">Se încarcă liniile...</div>
-          </div>
-        </div>
-        <div class="top-tools">
-          <span class="status-pill">
-            <span class="dot" id="statusDot"></span>
-            <span id="statusText">Caut...</span>
-          </span>
-          <button type="button" class="icon-btn" id="themeToggleBtn">Temă întunecată</button>
-        </div>
+  <header class="top-bar">
+    <div class="top-pill">
+      <div class="top-line-row">
+        <span class="line-chip" id="lineChip">36</span>
+        <select class="line-select" id="linieSelect" aria-label="Linia"></select>
+        <select class="stop-select" id="statieSelect" aria-label="Stația"></select>
+        <button type="button" class="mini-btn" id="refreshBtn" title="Actualizează" aria-label="Actualizează">↻</button>
+        <button type="button" class="mini-btn" id="themeBtn" title="Schimbă tema" aria-label="Schimbă tema">◐</button>
       </div>
-
-      <div class="cat-tabs" id="categoryTabs" role="group" aria-label="Tip mijloc de transport">
-        <button type="button" class="cat-btn active" data-cat="all">
-          <span>Toate</span>
-        </button>
-        <button type="button" class="cat-btn" data-cat="tram">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="5" y="3" width="14" height="14" rx="3" />
-            <path d="M8 17l-2 4" />
-            <path d="M16 17l2 4" />
-            <path d="M8 8h8" />
-          </svg>
-          <span>Tramvaie</span>
-        </button>
-        <button type="button" class="cat-btn" data-cat="bus">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="4" y="4" width="16" height="13" rx="3" />
-            <path d="M4 11h16" />
-            <circle cx="7.5" cy="17" r="2" />
-            <circle cx="16.5" cy="17" r="2" />
-          </svg>
-          <span>Autobuze</span>
-        </button>
+      <div class="sub-strip">
+        <select class="dir-select" id="directieSelect" aria-label="Direcția"></select>
+        <span class="clock-tiny" id="clockText">--:--</span>
       </div>
-
-      <div class="selectors-grid">
-        <select id="linieSelect" aria-label="Linia"></select>
-        <button type="button" class="refresh-btn" id="refreshBtn" title="Actualizează acum" aria-label="Actualizează acum">↻</button>
-        <div class="dir-stop-row">
-          <select id="directieSelect" aria-label="Direcția"></select>
-          <select id="statieSelect" aria-label="Stația"></select>
-        </div>
-      </div>
-
-      <div class="gps-strip" id="gpsNudge">
-        <span id="gpsNudgeText">Stație apropiată detectată.</span>
-        <button type="button" id="applyGpsStationBtn">Selectează stația</button>
-      </div>
-
-      <div class="contextual-banner" id="contextualPrompt">
-        <span id="contextualPromptText">Te deplasezi pe traseu. Raportezi cum este în vehicul?</span>
-        <button type="button" id="contextualOpenBtn">Raportează</button>
+      <div class="nudge-pill" id="stationNudge">
+        <span id="stationNudgeText">Ești lângă o altă stație.</span>
+        <button type="button" id="useNearbyStopBtn">Schimbă</button>
       </div>
     </div>
-  </div>
+  </header>
 
-  <section class="bottom-sheet" id="bottomSheet" aria-label="Sosiri și raportare aglomerație">
-    <div class="sheet-inner">
-      <button type="button" class="handle-btn" id="sheetHandleBtn" aria-label="Extinde sau restrânge panoul">
-        <span class="grab-bar"></span>
-        <span class="handle-hint" id="sheetHandleHint">Apasă pentru a restrânge / extinde</span>
-      </button>
+  <main class="bottom-card" id="bottomCard">
+    <button type="button" class="drag-handle" id="dragHandle" aria-label="Restrânge sau extinde">
+      <span class="drag-bar"></span>
+    </button>
 
-      <div class="log-panel" id="logPanel">
-        <div class="log-panel-head">
-          <div class="log-panel-title" id="logPanelTitle">Cum este în vehicul acum?</div>
-          <button type="button" class="icon-btn" id="cancelLogPanelBtn" title="Închide fără a salva">Anulează</button>
+    <div class="main-view">
+      <div class="hero-arrival">
+        <div>
+          <div class="hero-time" id="heroTime">--</div>
+          <div class="hero-caption" id="heroCaption">Se verifică sosirea</div>
         </div>
+        <div class="hero-next" id="heroNext"></div>
+      </div>
 
-        <div class="mode-vehicle-bar" role="group" aria-label="De unde raportezi">
-          <button type="button" class="mode-btn active" id="modeInVehicleBtn" data-mode="in_vehicul">Sunt în vehicul</button>
-          <button type="button" class="mode-btn" id="modeFromStopBtn" data-mode="din_statie">Din stație / observ vizual</button>
+      <div class="crowd-meter-row">
+        <div>
+          <div class="crowd-label" id="crowdLabel">Se estimează</div>
+          <div class="crowd-context" id="crowdContext"></div>
         </div>
-
-        <div class="vehicle-confirm-row">
-          <label for="vehicleConfirmSelect"><strong>Vehicul atribuit:</strong></label>
-          <select id="vehicleConfirmSelect" aria-label="Confirmă numărul vehiculului"></select>
-        </div>
-
-        <div class="ctx-line">
-          <span id="drawerCtx">Se preia linia și vehiculul...</span>
-          <span class="gps-badge" id="gpsProximityTag">GPS: verific...</span>
-        </div>
-
-        <div class="obs-picks" id="obsChoices" role="radiogroup" aria-label="Nivelul observat de aglomerație">
-          <button type="button" class="obs-btn" data-obs="scaune_libere" data-val="Locuri libere pe scaune">
-            <span class="obs-top"><span class="obs-dot" style="background:#059669;"></span>Locuri libere pe scaune</span>
-            <span class="obs-desc" id="descScauneLibere">Ai loc pe scaun</span>
-          </button>
-          <button type="button" class="obs-btn" data-obs="scaune_ocupate" data-val="Toate scaunele ocupate, loc în picioare">
-            <span class="obs-top"><span class="obs-dot" style="background:#0284c7;"></span>Toate scaunele ocupate, loc în picioare</span>
-            <span class="obs-desc" id="descScauneOcupate">Scaune pline, loc în picioare</span>
-          </button>
-          <button type="button" class="obs-btn" data-obs="in_picioare_spatiu" data-val="În picioare, cu spațiu între oameni">
-            <span class="obs-top"><span class="obs-dot" style="background:#d97706;"></span>În picioare, cu spațiu între oameni</span>
-            <span class="obs-desc">Spațiu liber între pasageri</span>
-          </button>
-          <button type="button" class="obs-btn" data-obs="inghesuit" data-val="Înghesuit, nu mă pot mișca">
-            <span class="obs-top"><span class="obs-dot" style="background:#dc2626;"></span>Înghesuit, nu mă pot mișca</span>
-            <span class="obs-desc">Aglomerație ridicată, mișcare greoaie</span>
-          </button>
-        </div>
-
-        <div class="quick-tags-bar" role="group" aria-label="Etichete rapide">
-          <button type="button" class="qtag-btn" data-tag="usa_lenta">Ușă lentă</button>
-          <button type="button" class="qtag-btn" data-tag="clima">Aer / căldură</button>
-          <button type="button" class="qtag-btn" data-tag="intarziat">Întârziat în trafic</button>
-        </div>
-
-        <div class="note-row">
-          <input
-            type="text"
-            class="note-input"
-            id="obsNoteInput"
-            maxlength="120"
-            placeholder="Detaliu scurt opțional (max. 120 caractere)"
-          />
-        </div>
-
-        <div class="log-save-bar">
-          <span class="saved-sub" id="selectionHint">Alege una dintre cele 4 opțiuni.</span>
-          <button type="button" class="btn-board" id="saveLogBtn">Trimite</button>
-        </div>
-
-        <div class="confirm-box" id="confirmBox" role="status">
-          <div id="confirmText"></div>
-          <div class="confirm-actions">
-            <button type="button" class="mini-action-btn" id="correctLastBtn">Corectează ultimul raport</button>
-          </div>
-        </div>
-
-        <div class="saved-entries" id="logHistory"></div>
-
-        <div class="gdpr-box">
-          <span>
-            <strong>Confidențialitate (GDPR):</strong> Nu cerem cont sau nume. Folosim un ID aleatoriu local, opțiunea aleasă și — dacă permiți locația — distanța până la vehicul pentru validare. Coordonatele GPS brute nu se salvează pe server.
-          </span>
-          <button type="button" class="mini-action-btn" id="clearLocalDataBtn">Șterge date locale</button>
+        <div class="people-meter" id="peopleMeter" aria-hidden="true">
+          <span class="person-pip"></span>
+          <span class="person-pip"></span>
+          <span class="person-pip"></span>
+          <span class="person-pip"></span>
         </div>
       </div>
 
-      <div class="collapsible-body">
-        <div class="answer-block">
-          <div class="answer-row">
-            <h1 class="answer-main" id="heroAnswer">Verific sosirile...</h1>
-            <div class="eta-chip" id="etaPill">
-              <div class="eta-min" id="ledEta">--</div>
-              <div class="eta-dist" id="ledSub">timp estimat</div>
-            </div>
-          </div>
-          <p class="answer-reason" id="heroReason">Caut vehiculele active pe direcția aleasă.</p>
-          <div class="confidence-pill" id="confidenceBadge">Estimare din orar și context</div>
-        </div>
-
-        <div class="arrivals-list">
-          <div class="arrival-row">
-            <div class="arrival-left">
-              <span class="mini-line" id="miniLine1">36</span>
-              <div class="arrival-info">
-                <div class="arrival-title" id="crowdSummary">Se estimează aglomerația...</div>
-                <div class="arrival-sub" id="vehicleSummary">Aștept datele GPS</div>
-              </div>
-            </div>
-            <div class="arrival-time" id="firstArrTime">--</div>
-          </div>
-
-          <div class="arrival-row">
-            <div class="arrival-left">
-              <span class="mini-line alt" id="miniLine2">36</span>
-              <div class="arrival-info">
-                <div class="arrival-title" id="nextBusText">Al doilea vehicul pe sens</div>
-                <div class="arrival-sub" id="nextBusSub">verific disponibilitatea</div>
-              </div>
-            </div>
-            <div class="arrival-time" id="nextBusEta">--</div>
-          </div>
-        </div>
-
-        <div class="legend-line" aria-label="Legendă hartă">
-          <span class="legend-item"><span class="swatch" style="background: var(--transit-teal);"></span>Primul vehicul spre stație</span>
-          <span class="legend-item"><span class="swatch" style="background: #d97706;"></span>Următorul vehicul</span>
-          <span class="legend-item">min = minute estimate</span>
-        </div>
-      </div>
-
-      <div class="sheet-footer">
-        <div class="toggles-inline">
-          <label title="Factor de estimare meteo (influențează predicția când nu există rapoarte recente)">
-            <input type="checkbox" id="ploaieCheck" />
-            <span>Plouă</span>
-          </label>
-          <label title="Factor de estimare zile cu cursuri (influențează predicția când nu există rapoarte recente)">
-            <input type="checkbox" id="cursuriCheck" />
-            <span>Cursuri univ.</span>
-          </label>
-          <span class="clock-badge">Ora: <strong id="lastUpdate">--:--</strong></span>
-        </div>
-
-        <div class="action-group">
-          <button
-            type="button"
-            class="btn-dropoff"
-            id="dropoffBtn"
-            style="display: none;"
-            title="Marchează că ai coborât din vehicul"
-          >
-            <span>Am coborât</span>
-          </button>
-          <button
-            type="button"
-            class="btn-board"
-            id="openReportBtn"
-            title="Deschide formularul rapid de raportare"
-          >
-            <span>Raportează</span>
-            <span class="count-pill" id="fabCount" title="Raportări trimise azi de pe acest dispozitiv">0</span>
-          </button>
-        </div>
+      <div class="card-actions">
+        <button type="button" class="btn-primary-report" id="openReportBtn">Raportează</button>
+        <button type="button" class="btn-secondary-soft" id="dropoffBtn" style="display: none;">Am coborât</button>
       </div>
     </div>
-  </section>
+
+    <div class="report-view">
+      <div class="report-head">
+        <h2 class="report-title">Cum e în autobuz?</h2>
+        <button type="button" class="link-subtle" id="closeReportBtn">Înapoi</button>
+      </div>
+
+      <div class="presence-line">
+        <span id="presenceStatusText">Din stație</span>
+        <button type="button" class="link-subtle" id="togglePresenceBtn">Schimbă în „Sunt în vehicul”</button>
+      </div>
+
+      <div class="vehicle-picker-inline" id="vehiclePickerRow">
+        <span>Vehicul:</span>
+        <select id="vehicleSelect" aria-label="Vehiculul"></select>
+      </div>
+
+      <div class="choices-2x2" id="choicesGrid">
+        <button type="button" class="choice-tile" data-level="1" data-code="scaune_libere" data-label="Locuri libere pe scaune">
+          <span class="choice-bars"><i></i><i></i><i></i><i></i></span>
+          <span>Locuri libere</span>
+        </button>
+        <button type="button" class="choice-tile" data-level="2" data-code="scaune_ocupate" data-label="Toate scaunele ocupate">
+          <span class="choice-bars"><i></i><i></i><i></i><i></i></span>
+          <span>Scaune ocupate</span>
+        </button>
+        <button type="button" class="choice-tile" data-level="3" data-code="in_picioare_spatiu" data-label="În picioare, cu spațiu">
+          <span class="choice-bars"><i></i><i></i><i></i><i></i></span>
+          <span>În picioare</span>
+        </button>
+        <button type="button" class="choice-tile" data-level="4" data-code="inghesuit" data-label="Foarte aglomerat">
+          <span class="choice-bars"><i></i><i></i><i></i><i></i></span>
+          <span>Foarte aglomerat</span>
+        </button>
+      </div>
+
+      <div class="after-pick-extras" id="afterPickExtras">
+        <div class="tags-row">
+          <button type="button" class="tag-chip" data-tag="usa_lenta">Ușă lentă</button>
+          <button type="button" class="tag-chip" data-tag="clima">Aer / căldură</button>
+          <button type="button" class="tag-chip" data-tag="intarziat">Întârziat</button>
+        </div>
+        <input type="text" class="detail-input" id="detailInput" maxlength="120" placeholder="Detaliu scurt..." />
+      </div>
+
+      <div class="report-footer">
+        <button type="button" class="link-subtle" id="addDetailToggle">+ Adaugă detaliu</button>
+        <button type="button" class="btn-send" id="sendReportBtn" disabled>Trimite</button>
+      </div>
+
+      <div class="toast-bar" id="toastBar">
+        <span id="toastMessage">Trimis.</span>
+        <button type="button" class="link-subtle" id="undoReportBtn">Anulează</button>
+      </div>
+
+      <div class="bottom-links">
+        <button type="button" class="link-subtle" id="gdprLink">Ce date salvăm?</button>
+        <button type="button" class="link-subtle" id="resetLocalBtn">Șterge datele locale</button>
+      </div>
+      <div class="gdpr-note" id="gdprNote">
+        Salvăm doar un cod anonim pe dispozitiv, alegerea ta și distanța calculată față de vehicul (fără coordonate brute păstrate).
+      </div>
+    </div>
+  </main>
 
   <script>
-    const ORIGIN = window.location.origin.startsWith("http")
-      ? window.location.origin
-      : "http://127.0.0.1:8000";
+    const ORIGIN = window.location.origin.startsWith("http") ? window.location.origin : "http://127.0.0.1:8000";
     const LINES_API = `${ORIGIN}/api/iasi/linii`;
     const STATUS_API = `${ORIGIN}/api/iasi/status`;
     const COLLECT_API = `${ORIGIN}/api/iasi/urcari`;
 
-    const DEVICE_ID_KEY = "ctp_iasi_anon_device_id_v1";
-    const LOG_STORAGE_KEY = "ctp_iasi_my_sent_logs_v4";
-    const ACTIVE_RIDE_KEY = "ctp_iasi_active_ride_v2";
-    const STATE_STORAGE_KEY = "ctp_iasi_selected_state_v1";
-    const THEME_STORAGE_KEY = "linie36_theme_v1";
-
-    const TRAM_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M8 17l-2 4"/><path d="M16 17l2 4"/><path d="M8 8h8"/></svg>`;
-    const BUS_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg>`;
-
-    function getAnonymousDeviceId() {
-      try {
-        let id = localStorage.getItem(DEVICE_ID_KEY);
-        if (!id) {
-          id = (window.crypto && crypto.randomUUID)
-            ? crypto.randomUUID()
-            : `dev_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-          localStorage.setItem(DEVICE_ID_KEY, id);
-        }
-        return id;
-      } catch (_) {
-        return `sess_${Date.now()}`;
-      }
-    }
-
-    const ANON_DEVICE_ID = getAnonymousDeviceId();
-
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function isTramLine(lineObj) {
-      return String(lineObj?.route_type) === "0";
-    }
-
-    function getMapTileUrl() {
-      return "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-    }
-
-    const themeToggleBtn = document.getElementById("themeToggleBtn");
-    const themeColorMeta = document.getElementById("themeColorMeta");
-    let baseTileLayer = null;
-
-    function applyTheme(mode) {
-      const isDark = mode === "dark";
-      document.body.classList.toggle("dark", isDark);
-      themeToggleBtn.textContent = isDark ? "Temă deschisă" : "Temă întunecată";
-      if (themeColorMeta) {
-        themeColorMeta.setAttribute("content", isDark ? "#0f1216" : "#eef2f6");
-      }
-      if (baseTileLayer) {
-        baseTileLayer.setUrl(getMapTileUrl());
-      }
-      try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light"); } catch (_) {}
-    }
-
-    const savedTheme = (() => {
-      try { return localStorage.getItem(THEME_STORAGE_KEY); } catch (_) { return null; }
-    })();
-    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initialIsDark = (savedTheme || (prefersDark ? "dark" : "light")) === "dark";
-    document.body.classList.toggle("dark", initialIsDark);
+    const DEVICE_ID_KEY = "ctp_iasi_dev_v2";
+    const LOGS_KEY = "ctp_iasi_logs_v2";
+    const RIDE_KEY = "ctp_iasi_ride_v2";
+    const STATE_KEY = "ctp_iasi_state_v2";
+    const THEME_KEY = "ctp_iasi_theme_v2";
 
     const linieSelect = document.getElementById("linieSelect");
     const directieSelect = document.getElementById("directieSelect");
     const statieSelect = document.getElementById("statieSelect");
-    const ploaieCheck = document.getElementById("ploaieCheck");
-    const cursuriCheck = document.getElementById("cursuriCheck");
     const refreshBtn = document.getElementById("refreshBtn");
-    const bottomSheet = document.getElementById("bottomSheet");
-    const sheetHandleBtn = document.getElementById("sheetHandleBtn");
-    const sheetHandleHint = document.getElementById("sheetHandleHint");
-    const vehicleConfirmSelect = document.getElementById("vehicleConfirmSelect");
+    const themeBtn = document.getElementById("themeBtn");
+    const bottomCard = document.getElementById("bottomCard");
+    const dragHandle = document.getElementById("dragHandle");
+    const vehiclePickerRow = document.getElementById("vehiclePickerRow");
+    const vehicleSelect = document.getElementById("vehicleSelect");
+    const afterPickExtras = document.getElementById("afterPickExtras");
+    const detailInput = document.getElementById("detailInput");
+    const sendReportBtn = document.getElementById("sendReportBtn");
+    const toastBar = document.getElementById("toastBar");
+    const toastMessage = document.getElementById("toastMessage");
+    const undoReportBtn = document.getElementById("undoReportBtn");
+    const dropoffBtn = document.getElementById("dropoffBtn");
 
-    sheetHandleBtn.addEventListener("click", () => {
-      if (bottomSheet.classList.contains("reporting-open")) return;
-      const collapsed = bottomSheet.classList.toggle("collapsed");
-      sheetHandleHint.textContent = collapsed
-        ? "Apasă pentru a vedea detaliile sosirii"
-        : "Apasă pentru a restrânge / extinde";
+    function getDeviceId() {
+      try {
+        let id = localStorage.getItem(DEVICE_ID_KEY);
+        if (!id) {
+          id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `d_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+          localStorage.setItem(DEVICE_ID_KEY, id);
+        }
+        return id;
+      } catch (_) {
+        return `s_${Date.now()}`;
+      }
+    }
+
+    const DEVICE_ID = getDeviceId();
+
+    function applyTheme(dark) {
+      document.body.classList.toggle("dark", dark);
+      document.getElementById("themeColorMeta").setAttribute("content", dark ? "#161314" : "#f7f3ed");
+      try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (_) {}
+    }
+
+    const savedTheme = (() => {
+      try { return localStorage.getItem(THEME_KEY); } catch (_) { return null; }
+    })();
+    applyTheme(savedTheme === "dark");
+
+    themeBtn.addEventListener("click", () => {
+      applyTheme(!document.body.classList.contains("dark"));
     });
+
+    const busMap = L.map("busMap", { zoomControl: true }).setView([47.1655, 27.5808], 13);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap",
+      maxZoom: 19,
+    }).addTo(busMap);
+
+    const stopLayer = L.layerGroup().addTo(busMap);
+    const busMarkers = new Map();
+    let hasFitted = false;
 
     let allLines = [];
-    let activeCategory = "all";
-    let currentLineObj = null;
-    let currentStopsList = [];
-    let manualPloaie = null;
-    let manualCursuri = null;
-    let lastData = null;
-    let selectedObs = null;
-    let presenceMode = "in_vehicul";
-    let selectedQuickTags = new Set();
+    let currentLine = null;
+    let currentStops = [];
+    let lastStatus = null;
+    let userPos = null;
+    let gpsTrace = [];
     let suggestedStopId = null;
-    let lastSubmittedReportId = null;
 
-    let liveUserPos = null;
-    let gpsTracePoints = [];
-    let lastGpsCheck = { verified: false, distMeters: null, busLabel: null, text: "GPS indisponibil" };
+    let presence = "din_statie";
+    let presenceManualOverride = false;
+    let chosenObs = null;
+    let chosenTags = new Set();
+    let lastSentId = null;
+    let undoTimer = null;
 
-    function updateLineBadges(shortName, tramFlag = false) {
-      const txt = shortName || "CTP";
-      const badge = document.getElementById("lineBadge");
-      const m1 = document.getElementById("miniLine1");
-      const m2 = document.getElementById("miniLine2");
-      const kindLabel = tramFlag ? "tramvaiul" : "autobuzul";
-      const iconHtml = tramFlag ? TRAM_SVG : BUS_SVG;
-
-      badge.classList.toggle("is-tram", tramFlag);
-      badge.innerHTML = `${iconHtml}<span>${escapeHtml(txt)}</span>`;
-
-      m1.classList.toggle("is-tram", tramFlag);
-      m1.innerHTML = `${iconHtml}<span>${escapeHtml(txt)}</span>`;
-
-      m2.classList.toggle("is-tram", tramFlag);
-      m2.innerHTML = `${iconHtml}<span>${escapeHtml(txt)}</span>`;
-
-      document.getElementById("logPanelTitle").textContent = `Raportează pe ${kindLabel} ${txt}`;
+    function haversineKm(aLat, aLon, bLat, bLon) {
+      const r = 6371;
+      const p1 = (aLat * Math.PI) / 180;
+      const p2 = (bLat * Math.PI) / 180;
+      const dp = ((bLat - aLat) * Math.PI) / 180;
+      const dl = ((bLon - aLon) * Math.PI) / 180;
+      const x = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+      return r * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
     }
 
-    function updateSeatScaleHints() {
-      const b1 = lastData && lastData.primul_autobuz ? lastData.primul_autobuz : null;
-      const seats = b1?.locuri_scaune || 28;
-      const total = b1?.capacitate_totala || 90;
-      document.getElementById("descScauneLibere").textContent = `Sub ~${seats} scaune ocupate (din ${total} total)`;
-      document.getElementById("descScauneOcupate").textContent = `~${seats} scaune ocupate, loc în picioare`;
-    }
-
-    function populateVehicleChoices() {
-      const buses = (lastData && lastData.toate_autobuzele_traseu) || [];
-      const b1 = lastData && lastData.primul_autobuz ? lastData.primul_autobuz : null;
-      const prevVal = vehicleConfirmSelect.value;
-
-      const options = [];
-      const seen = new Set();
-
-      buses.forEach((b) => {
-        const lbl = String(b.label || b.id || "").trim();
-        if (!lbl || seen.has(lbl)) return;
-        seen.add(lbl);
-        const distTxt = typeof b.distanta_km === "number" ? ` · ${b.distanta_km} km` : "";
-        options.push(`<option value="${escapeHtml(lbl)}">#${escapeHtml(lbl)}${escapeHtml(distTxt)}</option>`);
-      });
-
-      if (!options.length) {
-        options.push(`<option value="">Vehicul neidentificat</option>`);
-      }
-
-      vehicleConfirmSelect.innerHTML = options.join("");
-      const defaultBus = (lastGpsCheck.verified && lastGpsCheck.busLabel)
-        ? lastGpsCheck.busLabel
-        : (b1 ? String(b1.label || b1.id || "") : (buses[0] ? String(buses[0].label || buses[0].id || "") : ""));
-
-      if (prevVal && Array.from(vehicleConfirmSelect.options).some((o) => o.value === prevVal)) {
-        vehicleConfirmSelect.value = prevVal;
-      } else if (defaultBus) {
-        vehicleConfirmSelect.value = defaultBus;
-      }
-    }
-
-    function renderLineOptions(preferredRouteId = null) {
-      const trams = allLines.filter((l) => isTramLine(l));
-      const buses = allLines.filter((l) => !isTramLine(l));
-
-      const makeOpt = (l) => {
-        const prefix = isTramLine(l) ? "Tramvai" : "Autobuz";
-        return `<option value="${escapeHtml(l.route_id)}">${prefix} ${escapeHtml(l.short_name)}</option>`;
-      };
-
-      let html = "";
-      if (activeCategory === "all" || activeCategory === "tram") {
-        if (trams.length) {
-          html += `<optgroup label="Tramvaie">${trams.map(makeOpt).join("")}</optgroup>`;
-        }
-      }
-      if (activeCategory === "all" || activeCategory === "bus") {
-        if (buses.length) {
-          html += `<optgroup label="Autobuze">${buses.map(makeOpt).join("")}</optgroup>`;
-        }
-      }
-
-      linieSelect.innerHTML = html;
-
-      const options = Array.from(linieSelect.options);
-      if (preferredRouteId && options.some((o) => o.value === preferredRouteId)) {
-        linieSelect.value = preferredRouteId;
-      } else if (options.length) {
-        linieSelect.value = options[0].value;
-      }
-    }
-
-    document.querySelectorAll(".cat-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeCategory = btn.dataset.cat || "all";
-        document.querySelectorAll(".cat-btn").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-        });
-        renderLineOptions(linieSelect.value);
-        const found = allLines.find((l) => l.route_id === linieSelect.value);
-        if (found) {
-          populateDirections(found);
-          saveCurrentState();
-          hasFitted = false;
-          refreshGpsContext();
-          fetchStatus();
-        }
-      });
-    });
-
-    function updateGreeting(stationName) {
-      const h = new Date().getHours();
-      const low = String(stationName || "").toLowerCase();
-      let text = "Bună ziua!";
-      if (h < 10) {
-        text = (low.includes("copou") || low.includes("universit")) ? "Dimineață în Copou?" : "Bună dimineața!";
-      } else if (h < 13) {
-        text = "Spor pe drum!";
-      } else if (h < 18) {
-        text = "După-amiază pe traseu?";
-      } else {
-        text = "Drum bun spre casă!";
-      }
-      document.getElementById("greetingText").textContent = text;
-    }
-
-    function loadSavedState() {
+    function saveState() {
       try {
-        const raw = localStorage.getItem(STATE_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function saveCurrentState() {
-      try {
-        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({
+        localStorage.setItem(STATE_KEY, JSON.stringify({
           route_id: linieSelect.value,
           directie: directieSelect.value,
           statie: statieSelect.value,
@@ -1477,20 +883,46 @@
       } catch (_) {}
     }
 
-    function getSelectedStopObj() {
-      const sid = statieSelect.value;
-      return currentStopsList.find((s) => s.id === sid) || currentStopsList[0] || null;
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function getActiveRide() {
+      try {
+        const raw = localStorage.getItem(RIDE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function setActiveRide(obj) {
+      try {
+        if (obj) localStorage.setItem(RIDE_KEY, JSON.stringify(obj));
+        else localStorage.removeItem(RIDE_KEY);
+      } catch (_) {}
+      dropoffBtn.style.display = obj ? "inline-flex" : "none";
+    }
+
+    function populateLines(preferredId = null) {
+      linieSelect.innerHTML = allLines
+        .map((l) => `<option value="${l.route_id}">${l.short_name}</option>`)
+        .join("");
+      if (preferredId && Array.from(linieSelect.options).some((o) => o.value === preferredId)) {
+        linieSelect.value = preferredId;
+      }
     }
 
     function populateDirections(lineObj, preferredDir = null, preferredStop = null) {
-      currentLineObj = lineObj;
-      updateLineBadges(lineObj.short_name, isTramLine(lineObj));
+      currentLine = lineObj;
+      document.getElementById("lineChip").textContent = lineObj.short_name;
       const dirs = lineObj.directions || [];
-
-      directieSelect.innerHTML = dirs
-        .map((d) => `<option value="${escapeHtml(d.key)}">${escapeHtml(d.label)}</option>`)
-        .join("");
-
+      directieSelect.innerHTML = dirs.map((d) => `<option value="${d.key}">${d.label}</option>`).join("");
       if (preferredDir && dirs.some((d) => d.key === preferredDir)) {
         directieSelect.value = preferredDir;
       }
@@ -1498,213 +930,38 @@
     }
 
     function populateStops(dirKey, preferredStop = null) {
-      if (!currentLineObj) return;
-      const dirObj = (currentLineObj.directions || []).find((d) => d.key === dirKey) || currentLineObj.directions[0];
-      currentStopsList = dirObj ? (dirObj.stops || []) : [];
-
-      statieSelect.innerHTML = currentStopsList
-        .map((s) => `<option value="${escapeHtml(s.id)}">${s.index}. ${escapeHtml(s.nume)}</option>`)
-        .join("");
-
+      if (!currentLine) return;
+      const dirObj = (currentLine.directions || []).find((d) => d.key === dirKey) || currentLine.directions[0];
+      currentStops = dirObj ? (dirObj.stops || []) : [];
+      statieSelect.innerHTML = currentStops.map((s) => `<option value="${s.id}">${s.nume}</option>`).join("");
       if (preferredStop) {
-        const match = currentStopsList.find(
-          (s) => s.id === preferredStop || s.nume.toLowerCase() === String(preferredStop).toLowerCase()
-        );
-        if (match) statieSelect.value = match.id;
-      }
-      const st = getSelectedStopObj();
-      updateGreeting(st ? st.nume : "");
-      updateDrawerContext();
-    }
-
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const r = 6371;
-      const dLat = ((lat2 - lat1) * Math.PI) / 180;
-      const dLon = ((lon2 - lon1) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos((lat1 * Math.PI) / 180) *
-          Math.cos((lat2 * Math.PI) / 180) *
-          Math.sin(dLon / 2) ** 2;
-      return r * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function hasMovedWithVehicle() {
-      if (gpsTracePoints.length < 2) return false;
-      const first = gpsTracePoints[0];
-      const last = gpsTracePoints[gpsTracePoints.length - 1];
-      const distMeters = haversineKm(first.lat, first.lon, last.lat, last.lon) * 1000;
-      const elapsedSec = (last.ts - first.ts) / 1000;
-      return distMeters >= 150 && elapsedSec >= 20;
-    }
-
-    function evaluateClientGpsAgainstVehicles() {
-      const tag = document.getElementById("gpsProximityTag");
-      const banner = document.getElementById("contextualPrompt");
-      const bannerText = document.getElementById("contextualPromptText");
-
-      if (!liveUserPos) {
-        lastGpsCheck = { verified: false, distMeters: null, busLabel: null, text: "GPS indisponibil" };
-        tag.className = "gps-badge";
-        tag.textContent = lastGpsCheck.text;
-        banner.classList.remove("show");
-        return;
-      }
-
-      const buses = (lastData && lastData.toate_autobuzele_traseu) || [];
-      let nearestMeters = null;
-      let nearestLabel = null;
-
-      for (const b of buses) {
-        if (typeof b.lat !== "number" || typeof b.lon !== "number") continue;
-        const dm = Math.round(haversineKm(liveUserPos.lat, liveUserPos.lon, b.lat, b.lon) * 1000);
-        if (nearestMeters === null || dm < nearestMeters) {
-          nearestMeters = dm;
-          nearestLabel = String(b.label || b.id || "");
-        }
-      }
-
-      if (nearestMeters !== null && nearestMeters <= 100) {
-        lastGpsCheck = {
-          verified: true,
-          distMeters: nearestMeters,
-          busLabel: nearestLabel,
-          text: `GPS verificat (~${nearestMeters} m de #${nearestLabel})`,
-        };
-        tag.className = "gps-badge verified";
-      } else if (nearestMeters !== null) {
-        lastGpsCheck = {
-          verified: false,
-          distMeters: nearestMeters,
-          busLabel: nearestLabel,
-          text: `La ~${nearestMeters} m de vehicul (pondere redusă)`,
-        };
-        tag.className = "gps-badge";
-      } else {
-        lastGpsCheck = {
-          verified: false,
-          distMeters: null,
-          busLabel: null,
-          text: "GPS activ (fără vehicul lângă tine)",
-        };
-        tag.className = "gps-badge";
-      }
-      tag.textContent = lastGpsCheck.text;
-
-      if (lastGpsCheck.verified && !bottomSheet.classList.contains("reporting-open")) {
-        const lineShort = currentLineObj?.short_name || "";
-        const moveTxt = hasMovedWithVehicle() ? " (deplasare confirmată)" : "";
-        bannerText.textContent = `Aproape de #${nearestLabel} pe linia ${lineShort}${moveTxt}.`;
-        banner.classList.add("show");
-      } else {
-        banner.classList.remove("show");
+        const found = currentStops.find((s) => s.id === preferredStop || s.nume.toLowerCase() === String(preferredStop).toLowerCase());
+        if (found) statieSelect.value = found.id;
       }
     }
 
-    function refreshGpsContext() {
-      if (!navigator.geolocation || !currentStopsList.length) {
-        evaluateClientGpsAgainstVehicles();
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const { latitude, longitude } = pos.coords;
-          liveUserPos = { lat: latitude, lon: longitude, ts: Date.now() };
-          gpsTracePoints.push(liveUserPos);
-          if (gpsTracePoints.length > 6) gpsTracePoints.shift();
-
-          evaluateClientGpsAgainstVehicles();
-          updateDrawerContext();
-
-          let bestStop = null;
-          let bestDistKm = Infinity;
-          for (const s of currentStopsList) {
-            const d = haversineKm(latitude, longitude, s.lat, s.lon);
-            if (d < bestDistKm) {
-              bestDistKm = d;
-              bestStop = s;
-            }
-          }
-          if (bestStop && bestStop.id !== statieSelect.value && bestDistKm <= 0.25) {
-            suggestedStopId = bestStop.id;
-            document.getElementById("gpsNudgeText").textContent =
-              `La ~${Math.round(bestDistKm * 1000)} m de stația ${bestStop.nume}.`;
-            document.getElementById("gpsNudge").classList.add("show");
-          } else {
-            document.getElementById("gpsNudge").classList.remove("show");
-          }
-        },
-        () => {
-          evaluateClientGpsAgainstVehicles();
-        },
-        { enableHighAccuracy: true, timeout: 5000, maximumAge: 20000 }
-      );
+    function getSelectedStop() {
+      return currentStops.find((s) => s.id === statieSelect.value) || currentStops[0] || null;
     }
 
-    document.getElementById("applyGpsStationBtn").addEventListener("click", () => {
-      if (!suggestedStopId) return;
-      statieSelect.value = suggestedStopId;
-      document.getElementById("gpsNudge").classList.remove("show");
-      suggestedStopId = null;
-      saveCurrentState();
-      const st = getSelectedStopObj();
-      updateGreeting(st ? st.nume : "");
-      hasFitted = false;
-      refreshGpsContext();
-      fetchStatus();
-    });
-
-    document.getElementById("contextualOpenBtn").addEventListener("click", () => {
-      confirmBox.classList.remove("show");
-      openReportPanel();
-    });
-
-    const busMap = L.map("busMap", { zoomControl: true }).setView([47.165548, 27.580825], 13);
-    baseTileLayer = L.tileLayer(getMapTileUrl(), {
-      attribution: "&copy; OpenStreetMap contributors",
-      maxZoom: 19,
-    }).addTo(busMap);
-
-    applyTheme(initialIsDark ? "dark" : "light");
-    themeToggleBtn.addEventListener("click", () => {
-      applyTheme(document.body.classList.contains("dark") ? "light" : "dark");
-    });
-
-    const stopPinLayer = L.layerGroup().addTo(busMap);
-    const busMarkers = new Map();
-    let hasFitted = false;
-
-    function drawSelectedStopPin() {
-      stopPinLayer.clearLayers();
-      const st = getSelectedStopObj();
+    function drawStop() {
+      stopLayer.clearLayers();
+      const st = getSelectedStop();
       if (!st) return;
-      const ll = [st.lat, st.lon];
-      L.circleMarker(ll, {
-        radius: 6.5,
-        color: "#ffffff",
-        weight: 2,
-        fillColor: "#0f172a",
-        fillOpacity: 0.95,
-      })
-        .bindPopup(`<strong>Stația: ${escapeHtml(st.nume)}</strong>`)
-        .addTo(stopPinLayer);
-
-      L.marker(ll, {
+      L.marker([st.lat, st.lon], {
         interactive: false,
         icon: L.divIcon({
           className: "",
-          html: `<div class="tranzy-stop-pill">Stația ${escapeHtml(st.nume)}</div>`,
-          iconSize: [0, 0],
+          html: `<div class="map-stop-dot"></div>`,
+          iconSize: [12, 12],
         }),
-      }).addTo(stopPinLayer);
+      }).addTo(stopLayer);
     }
 
-    function syncBuses(buses, lineShort) {
+    function syncMarkers(buses, lineShort) {
       const seen = new Set();
-      const stObj = getSelectedStopObj();
-      const bounds = stObj ? [[stObj.lat, stObj.lon]] : [];
-      const tramFlag = Boolean(currentLineObj && isTramLine(currentLineObj));
-      const iconSvg = tramFlag ? TRAM_SVG : BUS_SVG;
+      const st = getSelectedStop();
+      const bounds = st ? [[st.lat, st.lon]] : [];
 
       (buses || []).forEach((b, idx) => {
         if (typeof b.lat !== "number" || typeof b.lon !== "number") return;
@@ -1713,42 +970,26 @@
         const pos = [b.lat, b.lon];
         bounds.push(pos);
 
-        const isFirst = idx === 0;
-        const label = escapeHtml(b.label || id);
-        const etaText = b.a_trecut_de_statie
-          ? "trecut de stație"
-          : (typeof b.eta_min === "number" ? `${escapeHtml(b.eta_min)} min` : "în trafic");
-        const pinClasses = [
-          "tranzy-bus-pin",
-          tramFlag ? "tram" : "bus",
-          isFirst ? "" : "second",
-        ].filter(Boolean).join(" ");
-
+        const isMain = idx === 0 && !b.a_trecut_de_statie;
         const icon = L.divIcon({
           className: "",
-          html: `<div class="${pinClasses}"><span class="num">${iconSvg}<span>${escapeHtml(lineShort)}</span></span><span>#${label} · ${etaText}</span></div>`,
-          iconSize: [0, 0],
+          html: `<div class="map-bus-dot ${isMain ? "" : "secondary"}">${lineShort}</div>`,
+          iconSize: [28, 28],
         });
 
-        const pop =
-          `<strong>${tramFlag ? "Tramvai" : "Autobuz"} ${escapeHtml(lineShort)} (#${label})</strong><br>` +
-          `${escapeHtml(b.model || "")}<br>` +
-          `${escapeHtml(humanCrowdLabel(b.grad_ocupare_procent, b))}` +
-          (b.a_trecut_de_statie
-            ? `<br>A trecut deja de stația selectată`
-            : (typeof b.eta_min === "number" ? `<br>Estimare sosire: ~${escapeHtml(b.eta_min)} min (${escapeHtml(b.distanta_km ?? "")} km)` : ""));
+        const etaStr = b.a_trecut_de_statie
+          ? "A trecut de stație"
+          : (typeof b.eta_min === "number" ? `Vine în ~${b.eta_min} min` : "Pe traseu");
+        const pop = `<strong>Linia ${lineShort} · #${b.label || id}</strong><br>${etaStr}<br>${b.status_locuri || ""}`;
 
         if (busMarkers.has(id)) {
           const item = busMarkers.get(id);
-          const cur = item.marker.getLatLng();
-          item.from = [cur.lat, cur.lng];
-          item.to = pos;
-          item.t0 = performance.now();
+          item.marker.setLatLng(pos);
           item.marker.setIcon(icon);
           item.marker.bindPopup(pop);
         } else {
           const marker = L.marker(pos, { icon }).bindPopup(pop).addTo(busMap);
-          busMarkers.set(id, { marker, from: pos, to: pos, t0: performance.now() });
+          busMarkers.set(id, { marker });
         }
       });
 
@@ -1761,59 +1002,113 @@
 
       if (!hasFitted && bounds.length > 1) {
         busMap.fitBounds(bounds, {
-          paddingTopLeft: [36, 186],
-          paddingBottomRight: [24, 240],
+          paddingTopLeft: [52, 140],
+          paddingBottomRight: [52, 220],
           maxZoom: 14,
         });
         hasFitted = true;
       }
     }
 
-    function stepSmooth(now) {
-      for (const item of busMarkers.values()) {
-        const p = Math.min(1, Math.max(0, (now - item.t0) / 3500));
-        const ease = 1 - (1 - p) ** 2;
-        item.marker.setLatLng([
-          item.from[0] + (item.to[0] - item.from[0]) * ease,
-          item.from[1] + (item.to[1] - item.from[1]) * ease,
-        ]);
-      }
-      requestAnimationFrame(stepSmooth);
-    }
-    requestAnimationFrame(stepSmooth);
-
-    function humanCrowdLabel(pct, bus) {
-      const desc = bus && bus.status_locuri ? ` · ${bus.status_locuri.toLowerCase()}` : "";
-      if (pct >= 82) return `Foarte aglomerat${desc}`;
-      if (pct >= 58) return `Destul de aglomerat${desc}`;
-      return `Locuri disponibile${desc}`;
+    function setPeopleMeter(score) {
+      const pips = document.querySelectorAll("#peopleMeter .person-pip");
+      let count = 1;
+      if (score >= 82) count = 4;
+      else if (score >= 62) count = 3;
+      else if (score >= 42) count = 2;
+      pips.forEach((p, i) => p.classList.toggle("filled", i < count));
     }
 
-    function craftNaturalReason(data) {
-      const b1 = data.primul_autobuz;
-      const b2 = data.al_doilea_autobuz;
-      const lineShort = data.linie || "";
-      const stName = data.statie || "";
-      const tramFlag = Boolean(currentLineObj && isTramLine(currentLineObj));
-      const kindText = tramFlag ? "tramvai" : "autobuz";
-
-      if (!b1) {
-        return `Nu există niciun ${kindText} ${lineShort} în apropiere spre stația ${stName} pe direcția aleasă.`;
-      }
-
-      const capatText = b1.in_capat_plecare ? " (estimare la plecarea de la capăt)" : "";
-      const vehiculText = tramFlag
-        ? `Tramvai (${b1.locuri_scaune} scaune / ${b1.capacitate_totala} total)`
-        : b1.categorie === "MIC"
-          ? `Autobuz scurt (${b1.locuri_scaune} scaune / ${b1.capacitate_totala} total)`
-          : `Autobuz standard (${b1.locuri_scaune} scaune / ${b1.capacitate_totala} total)`;
-
-      if (data.decizie && data.decizie.includes("ASTEAPTA") && b2) {
-        return `Vehiculul #${b1.label} ajunge în ~${b1.eta_min} min${capatText}, dar e aglomerat. Al doilea (#${b2.label}) este la ~${b2.eta_min} min.`;
-      }
-
-      return `Vehiculul #${b1.label}${capatText} · ${vehiculText}.`;
+    function humanCrowdShort(score, bus) {
+      if (!bus) return "Fără date acum";
+      if (score >= 82) return "Foarte aglomerat";
+      if (score >= 62) return "Probabil aglomerat";
+      if (score >= 42) return "Scaune ocupate";
+      return "Locuri libere";
     }
+
+    function syncPresenceFromGps() {
+      const statusEl = document.getElementById("presenceStatusText");
+      const toggleBtn = document.getElementById("togglePresenceBtn");
+      const buses = (lastStatus && lastStatus.toate_autobuzele_traseu) || [];
+
+      let nearest = null;
+      let nearestMeters = Infinity;
+      if (userPos) {
+        for (const b of buses) {
+          if (typeof b.lat !== "number" || typeof b.lon !== "number") continue;
+          const m = haversineKm(userPos.lat, userPos.lon, b.lat, b.lon) * 1000;
+          if (m < nearestMeters) {
+            nearestMeters = m;
+            nearest = b;
+          }
+        }
+      }
+
+      if (!presenceManualOverride) {
+        presence = nearest && nearestMeters <= 120 ? "in_vehicul" : "din_statie";
+      }
+
+      const confident = Boolean(nearest && nearestMeters <= 120);
+      vehiclePickerRow.classList.toggle("show", presence === "in_vehicul" && !confident);
+
+      if (presence === "in_vehicul") {
+        statusEl.textContent = confident ? `Sunt în vehicul · #${nearest.label}` : "Sunt în vehicul";
+        toggleBtn.textContent = "Sunt în stație";
+      } else {
+        statusEl.textContent = "Din stație";
+        toggleBtn.textContent = "Sunt în vehicul";
+      }
+
+      vehicleSelect.innerHTML = buses.length
+        ? buses.map((b) => `<option value="${b.label || b.id}">#${b.label || b.id}</option>`).join("")
+        : `<option value="">Neidentificat</option>`;
+      if (nearest) vehicleSelect.value = nearest.label || nearest.id;
+    }
+
+    function checkGps() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userPos = { lat: pos.coords.latitude, lon: pos.coords.longitude, ts: Date.now() };
+          gpsTrace.push(userPos);
+          if (gpsTrace.length > 6) gpsTrace.shift();
+
+          if (currentStops.length) {
+            let best = null;
+            let bestKm = Infinity;
+            for (const s of currentStops) {
+              const d = haversineKm(userPos.lat, userPos.lon, s.lat, s.lon);
+              if (d < bestKm) {
+                bestKm = d;
+                best = s;
+              }
+            }
+            const nudge = document.getElementById("stationNudge");
+            if (best && best.id !== statieSelect.value && bestKm <= 0.22) {
+              suggestedStopId = best.id;
+              document.getElementById("stationNudgeText").textContent = `Ești lângă stația ${best.nume}`;
+              nudge.classList.add("show");
+            } else {
+              nudge.classList.remove("show");
+            }
+          }
+          syncPresenceFromGps();
+        },
+        () => {},
+        { enableHighAccuracy: true, timeout: 5000, maximumAge: 20000 }
+      );
+    }
+
+    document.getElementById("useNearbyStopBtn").addEventListener("click", () => {
+      if (!suggestedStopId) return;
+      statieSelect.value = suggestedStopId;
+      document.getElementById("stationNudge").classList.remove("show");
+      suggestedStopId = null;
+      saveState();
+      hasFitted = false;
+      fetchStatus();
+    });
 
     async function fetchStatus() {
       if (!linieSelect.value) return;
@@ -1822,546 +1117,313 @@
         directie: directieSelect.value,
         statie: statieSelect.value,
       });
-      if (manualPloaie !== null) params.set("ploaie", manualPloaie);
-      if (manualCursuri !== null) params.set("cursuri", manualCursuri);
-
-      const dot = document.getElementById("statusDot");
-      const statusText = document.getElementById("statusText");
 
       try {
         const res = await fetch(`${STATUS_API}?${params.toString()}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "Eroare");
+        lastStatus = data;
 
-        lastData = data;
-        updateLineBadges(data.linie, Boolean(currentLineObj && isTramLine(currentLineObj)));
-        ploaieCheck.checked = Boolean(data.ploaie);
-        cursuriCheck.checked = Boolean(data.cursuri);
-
-        const stareZi = data.este_vacanta
-          ? `Vacanță (${data.nume_vacanta || ""})`
-          : data.este_weekend
-            ? "Weekend"
-            : data.cursuri
-              ? "Zi cu cursuri universitare"
-              : "Fără cursuri universitare";
-        document.getElementById("dayMeta").textContent = `${data.data_locala} · ${stareZi}`;
-
-        dot.className = "dot live";
-        const allBuses = data.toate_autobuzele_traseu || [];
-        statusText.textContent = `${allBuses.length} pe sens`;
-        document.getElementById("lastUpdate").textContent = data.ora_locala ? data.ora_locala.slice(0, 5) : "--:--";
+        document.getElementById("lineChip").textContent = data.linie;
+        if (data.ora_locala) {
+          document.getElementById("clockText").textContent = data.ora_locala.slice(0, 5);
+        }
 
         const b1 = data.primul_autobuz;
         const b2 = data.al_doilea_autobuz;
-        const etaPill = document.getElementById("etaPill");
-        etaPill.className = "eta-chip";
 
-        const answerEl = document.getElementById("heroAnswer");
-        if (!b1) {
-          etaPill.classList.add("wait");
-          answerEl.textContent = "Niciun vehicul spre stație";
-        } else if (data.decizie && data.decizie.includes("ASTEAPTA")) {
-          etaPill.classList.add("wait");
-          answerEl.textContent = "Aglomerat — vezi următorul";
-        } else if (data.scor_aglomeratie >= 82) {
-          etaPill.classList.add("bad");
-          answerEl.textContent = "Sosire estimată · Foarte aglomerat";
+        if (b1) {
+          document.getElementById("heroTime").textContent = `În ${b1.eta_min} min`;
+          document.getElementById("heroCaption").textContent = b1.in_capat_plecare
+            ? "La capătul de linie, estimare la plecare"
+            : `Spre ${data.statie}`;
+          document.getElementById("crowdLabel").textContent = humanCrowdShort(data.scor_aglomeratie, b1);
+          setPeopleMeter(data.scor_aglomeratie);
         } else {
-          answerEl.textContent = "Sosire estimată · Locuri probabile";
+          document.getElementById("heroTime").textContent = "—";
+          document.getElementById("heroCaption").textContent = "Niciun vehicul spre stație acum";
+          document.getElementById("crowdLabel").textContent = "Fără estimare";
+          setPeopleMeter(0);
         }
 
-        document.getElementById("heroReason").textContent = craftNaturalReason(data);
+        const nextEl = document.getElementById("heroNext");
+        nextEl.innerHTML = b2 ? `Următorul: <strong>${b2.eta_min} min</strong>` : "";
 
-        const confBadge = document.getElementById("confidenceBadge");
-        const srcText = data.sursa_estimare || "Estimare din orar, vreme și capacitate";
-        confBadge.textContent = srcText;
-        confBadge.classList.toggle("live-source", Boolean(b1 && b1.raportari_live >= 2));
+        document.getElementById("crowdContext").textContent = data.context_note || "";
 
-        document.getElementById("ledEta").textContent = b1 ? `${b1.eta_min} min` : "--";
-        document.getElementById("ledSub").textContent = b1 ? `#${b1.label || b1.id}` : "fără sosire";
-
-        document.getElementById("crowdSummary").textContent = b1
-          ? humanCrowdLabel(data.scor_aglomeratie, b1)
-          : `Niciun vehicul spre ${data.statie}`;
-        document.getElementById("vehicleSummary").textContent = b1
-          ? `Vehicul #${b1.label || b1.id} · ${b1.locuri_scaune} scaune / ${b1.capacitate_totala} locuri totale`
-          : "fără vehicule pe acest segment";
-        document.getElementById("firstArrTime").textContent = b1 ? `~${b1.eta_min} min` : "—";
-
-        if (b2) {
-          document.getElementById("nextBusText").textContent = humanCrowdLabel(b2.grad_ocupare_procent, b2);
-          document.getElementById("nextBusSub").textContent = `Vehicul #${b2.label || b2.id} · ${b2.distanta_km} km distanță`;
-          document.getElementById("nextBusEta").textContent = `~${b2.eta_min} min`;
-        } else {
-          document.getElementById("nextBusText").textContent = "Doar un vehicul spre stația ta";
-          document.getElementById("nextBusSub").textContent = "nu există un al doilea vehicul în fața stației";
-          document.getElementById("nextBusEta").textContent = "—";
-        }
-
-        updateSeatScaleHints();
-        populateVehicleChoices();
-        evaluateClientGpsAgainstVehicles();
-        updateDrawerContext();
-        drawSelectedStopPin();
-        syncBuses(allBuses, data.linie);
-      } catch (err) {
-        dot.className = "dot err";
-        statusText.textContent = "Eroare";
-        document.getElementById("etaPill").className = "eta-chip wait";
-        document.getElementById("heroAnswer").textContent = "Nu s-au putut prelua datele";
-        document.getElementById("heroReason").textContent = String(err.message || "Verifică conexiunea sau serverul.");
-        document.getElementById("ledEta").textContent = "--";
-        updateDrawerContext();
-      }
-    }
-
-    const logPanel = document.getElementById("logPanel");
-    const openReportBtn = document.getElementById("openReportBtn");
-    const dropoffBtn = document.getElementById("dropoffBtn");
-    const confirmBox = document.getElementById("confirmBox");
-    const confirmText = document.getElementById("confirmText");
-    const correctLastBtn = document.getElementById("correctLastBtn");
-    const saveLogBtn = document.getElementById("saveLogBtn");
-    const modeInVehicleBtn = document.getElementById("modeInVehicleBtn");
-    const modeFromStopBtn = document.getElementById("modeFromStopBtn");
-
-    function setPresenceMode(mode) {
-      presenceMode = mode === "din_statie" ? "din_statie" : "in_vehicul";
-      modeInVehicleBtn.classList.toggle("active", presenceMode === "in_vehicul");
-      modeFromStopBtn.classList.toggle("active", presenceMode === "din_statie");
-      updateDrawerContext();
-    }
-
-    modeInVehicleBtn.addEventListener("click", () => setPresenceMode("in_vehicul"));
-    modeFromStopBtn.addEventListener("click", () => setPresenceMode("din_statie"));
-
-    document.querySelectorAll(".qtag-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tag = btn.dataset.tag;
-        if (!tag) return;
-        if (selectedQuickTags.has(tag)) {
-          selectedQuickTags.delete(tag);
-          btn.classList.remove("active");
-        } else {
-          selectedQuickTags.add(tag);
-          btn.classList.add("active");
-        }
-      });
-    });
-
-    function resetReportSelection() {
-      selectedObs = null;
-      selectedQuickTags.clear();
-      document.querySelectorAll(".obs-btn").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".qtag-btn").forEach((b) => b.classList.remove("active"));
-      document.getElementById("obsNoteInput").value = "";
-      document.getElementById("selectionHint").textContent = "Alege una dintre cele 4 opțiuni.";
-    }
-
-    function openReportPanel() {
-      bottomSheet.classList.remove("collapsed");
-      bottomSheet.classList.add("reporting-open");
-      logPanel.classList.add("open");
-      openReportBtn.style.display = "none";
-      sheetHandleHint.textContent = "Raportare activă";
-      populateVehicleChoices();
-      updateSeatScaleHints();
-      updateDrawerContext();
-      refreshGpsContext();
-    }
-
-    function closeReportPanel() {
-      bottomSheet.classList.remove("reporting-open");
-      logPanel.classList.remove("open");
-      openReportBtn.style.display = "inline-flex";
-      sheetHandleHint.textContent = "Apasă pentru a restrânge / extinde";
-      resetReportSelection();
-    }
-
-    openReportBtn.addEventListener("click", () => {
-      confirmBox.classList.remove("show");
-      openReportPanel();
-    });
-
-    document.getElementById("cancelLogPanelBtn").addEventListener("click", () => {
-      closeReportPanel();
-    });
-
-    document.querySelectorAll(".obs-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedObs = {
-          code: btn.dataset.obs,
-          label: btn.dataset.val,
-        };
-        document.querySelectorAll(".obs-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("selectionHint").textContent = `Ales: ${selectedObs.label}`;
-      });
-    });
-
-    function getActiveRide() {
-      try {
-        const raw = localStorage.getItem(ACTIVE_RIDE_KEY);
-        return raw ? JSON.parse(raw) : null;
+        syncPresenceFromGps();
+        drawStop();
+        syncMarkers(data.toate_autobuzele_traseu || [], data.linie);
       } catch (_) {
-        return null;
+        document.getElementById("heroCaption").textContent = "Nu s-au putut încărca datele";
       }
     }
 
-    function setActiveRide(rideObj) {
-      try {
-        if (rideObj) localStorage.setItem(ACTIVE_RIDE_KEY, JSON.stringify(rideObj));
-        else localStorage.removeItem(ACTIVE_RIDE_KEY);
-      } catch (_) {}
-      dropoffBtn.style.display = rideObj ? "inline-flex" : "none";
+    let dragStart = null;
+    let dragDelta = 0;
+    let moved = false;
+
+    dragHandle.addEventListener("pointerdown", (e) => {
+      dragStart = e.clientY;
+      dragDelta = 0;
+      moved = false;
+      dragHandle.setPointerCapture(e.pointerId);
+    });
+
+    dragHandle.addEventListener("pointermove", (e) => {
+      if (dragStart === null) return;
+      const dy = e.clientY - dragStart;
+      if (Math.abs(dy) > 7) moved = true;
+      if (dy > 0) {
+        dragDelta = dy;
+        bottomCard.style.transform = `translateY(${Math.min(dy, 160)}px)`;
+      }
+    });
+
+    dragHandle.addEventListener("pointerup", () => {
+      if (dragStart === null) return;
+      const dy = dragDelta;
+      dragStart = null;
+      dragDelta = 0;
+      bottomCard.style.transform = "";
+
+      if (moved && dy > 38) {
+        bottomCard.classList.remove("reporting");
+        bottomCard.classList.add("compact");
+        return;
+      }
+      if (bottomCard.classList.contains("compact")) {
+        bottomCard.classList.remove("compact");
+      } else if (bottomCard.classList.contains("reporting")) {
+        bottomCard.classList.remove("reporting");
+      } else {
+        bottomCard.classList.add("compact");
+      }
+    });
+
+    dragHandle.addEventListener("pointercancel", () => {
+      dragStart = null;
+      dragDelta = 0;
+      bottomCard.style.transform = "";
+    });
+
+    function clearReportForm() {
+      chosenObs = null;
+      chosenTags.clear();
+      document.querySelectorAll(".choice-tile").forEach((t) => t.classList.remove("selected"));
+      document.querySelectorAll(".tag-chip").forEach((t) => t.classList.remove("active"));
+      detailInput.value = "";
+      detailInput.classList.remove("show");
+      afterPickExtras.classList.remove("show");
+      sendReportBtn.disabled = true;
     }
 
-    function currentContext() {
+    document.getElementById("openReportBtn").addEventListener("click", () => {
+      bottomCard.classList.remove("compact");
+      bottomCard.classList.add("reporting");
+      presenceManualOverride = false;
+      checkGps();
+      syncPresenceFromGps();
+    });
+
+    document.getElementById("closeReportBtn").addEventListener("click", () => {
+      bottomCard.classList.remove("reporting");
+      clearReportForm();
+    });
+
+    document.getElementById("togglePresenceBtn").addEventListener("click", () => {
+      presenceManualOverride = true;
+      presence = presence === "in_vehicul" ? "din_statie" : "in_vehicul";
+      syncPresenceFromGps();
+    });
+
+    document.getElementById("addDetailToggle").addEventListener("click", () => {
+      detailInput.classList.toggle("show");
+      if (detailInput.classList.contains("show")) detailInput.focus();
+    });
+
+    document.querySelectorAll(".tag-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const tag = chip.dataset.tag;
+        if (!tag) return;
+        if (chosenTags.has(tag)) {
+          chosenTags.delete(tag);
+          chip.classList.remove("active");
+        } else {
+          chosenTags.add(tag);
+          chip.classList.add("active");
+        }
+      });
+    });
+
+    async function submitReport(eventType = "urcare", code = null, label = null) {
       const now = new Date();
       const pad = (n) => String(n).padStart(2, "0");
-      const st = getSelectedStopObj();
-      const chosenBus = (vehicleConfirmSelect.value || "").trim();
+      const st = getSelectedStop();
+      const activeRide = getActiveRide();
+      const rideId = eventType === "urcare" ? (activeRide?.rideId || `r_${Date.now()}`) : (activeRide?.rideId || null);
+      const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
-      return {
-        device_id: ANON_DEVICE_ID,
-        prezenta: presenceMode,
+      const payload = {
+        id,
+        device_id: DEVICE_ID,
+        eveniment: eventType,
+        prezenta: presence,
+        cursa_id: rideId,
         data: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
         ora: `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
         zi_saptamana: now.toLocaleDateString("ro-RO", { weekday: "short" }),
         este_weekend: now.getDay() === 0 || now.getDay() === 6,
-        ploaie: lastData && typeof lastData.ploaie === "boolean" ? lastData.ploaie : ploaieCheck.checked,
-        cursuri: lastData && typeof lastData.cursuri === "boolean" ? lastData.cursuri : cursuriCheck.checked,
-        este_vacanta: lastData ? Boolean(lastData.este_vacanta) : false,
-        route_id: currentLineObj ? String(currentLineObj.route_id) : "",
-        linie: currentLineObj ? currentLineObj.short_name : "",
-        directie: directieSelect.value,
+        ploaie: Boolean(lastStatus?.ploaie),
+        cursuri: Boolean(lastStatus?.cursuri),
+        este_vacanta: Boolean(lastStatus?.este_vacanta),
+        route_id: currentLine ? String(currentLine.route_id) : "",
+        linie: currentLine ? currentLine.short_name : "",
         sens_label: directieSelect.options[directieSelect.selectedIndex]?.text || "",
         statie: st ? st.nume : "",
-        bus_nr: chosenBus,
-        estimare_model_procent: lastData ? lastData.scor_aglomeratie : null,
-        miscat_cu_vehiculul: hasMovedWithVehicle(),
-        user_lat: liveUserPos ? liveUserPos.lat : null,
-        user_lon: liveUserPos ? liveUserPos.lon : null,
+        bus_nr: vehicleSelect.value || "",
+        estimare_model_procent: lastStatus?.scor_aglomeratie ?? null,
+        miscat_cu_vehiculul: gpsTrace.length >= 2 && haversineKm(gpsTrace[0].lat, gpsTrace[0].lon, gpsTrace[gpsTrace.length - 1].lat, gpsTrace[gpsTrace.length - 1].lon) >= 0.15,
+        user_lat: userPos?.lat ?? null,
+        user_lon: userPos?.lon ?? null,
+        aglomerat_code: code || "coborat",
+        aglomerat_label: label || "Am coborât",
+        etichete_rapide: Array.from(chosenTags),
+        nota: detailInput.value.trim(),
       };
-    }
 
-    function updateDrawerContext() {
-      const c = currentContext();
-      const veh = c.bus_nr ? ` · #${c.bus_nr}` : "";
-      const st = c.statie || "Stație neselectată";
-      const modTxt = presenceMode === "in_vehicul" ? "În vehicul" : "Din stație";
-      document.getElementById("drawerCtx").textContent = `${modTxt} · Linia ${c.linie} · ${st}${veh}`;
-    }
-
-    function readLogs() {
       try {
-        const raw = localStorage.getItem(LOG_STORAGE_KEY);
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function writeLogs(arr) {
-      try {
-        localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(arr));
+        localStorage.setItem(LOGS_KEY, JSON.stringify([...JSON.parse(localStorage.getItem(LOGS_KEY) || "[]"), payload]));
       } catch (_) {}
-    }
 
-    function paintLogs() {
-      const logs = readLogs();
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const todayCount = logs.filter((r) => !r.data || r.data === todayStr).length;
-      document.getElementById("fabCount").textContent = String(todayCount);
-
-      const box = document.getElementById("logHistory");
-      if (!logs.length) {
-        box.innerHTML = `<div class="saved-sub">Nu ai raportări salvate local pe acest dispozitiv.</div>`;
-        return;
+      if (eventType === "urcare") {
+        setActiveRide({ rideId, linie: payload.linie });
+      } else {
+        setActiveRide(null);
       }
 
-      box.innerHTML = logs
-        .slice()
-        .reverse()
-        .slice(0, 4)
-        .map((r) => {
-          const tipTxt = r.eveniment === "coborare" ? "Coborâre" : (r.prezenta === "din_statie" ? "Din stație" : "În vehicul");
-          const vehTxt = r.bus_nr ? ` #${escapeHtml(r.bus_nr)}` : "";
-          const badge = r.gps_verificat ? "GPS verificat" : (r.synced ? "trimis" : "local");
-          return `
-            <div class="saved-item">
-              <div>
-                <strong>${escapeHtml(tipTxt)} · Linia ${escapeHtml(r.linie || "")}${vehTxt}</strong> · ${escapeHtml(String(r.ora || "").slice(0, 5))} — <strong>${escapeHtml(r.aglomerat_label || "")}</strong>
-                <div class="saved-sub">${escapeHtml(r.statie || "")} · ${escapeHtml(badge)}</div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    async function sendObservation(eventType, labelText, obsCode, noteText, rideId = null, customId = null) {
-      const c = currentContext();
-      const payload = {
-        id: customId || `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        eveniment: eventType,
-        cursa_id: rideId,
-        ...c,
-        aglomerat_code: obsCode,
-        aglomerat_label: labelText,
-        etichete_rapide: Array.from(selectedQuickTags),
-        nota: noteText || "",
-      };
-
-      const localEntry = {
-        id: payload.id,
-        data: payload.data,
-        eveniment: payload.eveniment,
-        prezenta: payload.prezenta,
-        linie: payload.linie,
-        bus_nr: payload.bus_nr,
-        statie: payload.statie,
-        ora: payload.ora,
-        aglomerat_label: payload.aglomerat_label,
-        gps_verificat: false,
-        synced: false,
-      };
-
-      const logs = readLogs();
-      const idx = logs.findIndex((item) => item.id === localEntry.id);
-      if (idx >= 0) logs[idx] = localEntry;
-      else logs.push(localEntry);
-      writeLogs(logs);
-      paintLogs();
-
-      let serverOk = false;
-      let serverMsg = "";
       try {
-        const resp = await fetch(COLLECT_API, {
+        await fetch(COLLECT_API, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        const data = await resp.json().catch(() => ({}));
-        if (resp.ok && data.ok) {
-          localEntry.synced = true;
-          localEntry.gps_verificat = Boolean(data.gps_verificat);
-          if (data.bus_nr) localEntry.bus_nr = String(data.bus_nr);
-          writeLogs(logs);
-          paintLogs();
-          serverOk = true;
-        } else if (data.detail) {
-          serverMsg = String(data.detail);
-        }
       } catch (_) {}
 
-      return { entry: localEntry, serverOk, serverMsg };
+      lastSentId = id;
+      toastMessage.textContent = eventType === "coborare" ? "Coborâre înregistrată." : `Trimis: ${payload.aglomerat_label}.`;
+      toastBar.classList.add("show");
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => {
+        toastBar.classList.remove("show");
+      }, 6000);
+
+      fetchStatus();
     }
 
-    saveLogBtn.addEventListener("click", async () => {
-      if (!selectedObs) {
-        confirmBox.className = "confirm-box show warn";
-        confirmText.textContent = "Alege mai întâi una dintre cele 4 opțiuni.";
-        correctLastBtn.style.display = "none";
-        return;
-      }
-
-      saveLogBtn.disabled = true;
-      const noteText = document.getElementById("obsNoteInput").value.trim();
-      const existingRide = getActiveRide();
-      const rideId = existingRide?.rideId || `ride_${Date.now()}`;
-
-      const { entry, serverOk, serverMsg } = await sendObservation(
-        "urcare",
-        selectedObs.label,
-        selectedObs.code,
-        noteText,
-        rideId
-      );
-      saveLogBtn.disabled = false;
-
-      if (serverMsg) {
-        confirmBox.className = "confirm-box show warn";
-        confirmText.textContent = serverMsg;
-        correctLastBtn.style.display = "none";
-        return;
-      }
-
-      lastSubmittedReportId = entry.id;
-      setActiveRide({
-        rideId,
-        linie: entry.linie,
-        bus_nr: entry.bus_nr,
-        ora_urcare: entry.ora,
-        statie_urcare: entry.statie,
+    document.querySelectorAll(".choice-tile").forEach((tile) => {
+      tile.addEventListener("click", () => {
+        chosenObs = { code: tile.dataset.code, label: tile.dataset.label };
+        document.querySelectorAll(".choice-tile").forEach((t) => t.classList.toggle("selected", t === tile));
+        afterPickExtras.classList.add("show");
+        sendReportBtn.disabled = false;
+        submitReport("urcare", chosenObs.code, chosenObs.label);
       });
-
-      const vehTxt = entry.bus_nr ? ` (#${entry.bus_nr})` : "";
-      const verifTxt = entry.gps_verificat ? " · verificat GPS" : " · pondere ajustată";
-      confirmBox.className = serverOk ? "confirm-box show" : "confirm-box show warn";
-      confirmText.textContent = serverOk
-        ? `Raport înregistrat pe linia ${entry.linie}${vehTxt}: „${entry.aglomerat_label}”${verifTxt}.`
-        : `Salvat local pe linia ${entry.linie}${vehTxt}: „${entry.aglomerat_label}”.`;
-      correctLastBtn.style.display = "inline-flex";
-
-      resetReportSelection();
-      fetchStatus();
     });
 
-    correctLastBtn.addEventListener("click", async () => {
-      if (!selectedObs) {
-        confirmBox.className = "confirm-box show warn";
-        confirmText.textContent = "Alege opțiunea corectă deasupra și apasă din nou „Corectează ultimul raport”.";
-        return;
-      }
-      if (!lastSubmittedReportId) return;
-
-      correctLastBtn.disabled = true;
-      const noteText = document.getElementById("obsNoteInput").value.trim();
-      const existingRide = getActiveRide();
-      const { entry, serverOk } = await sendObservation(
-        "urcare",
-        selectedObs.label,
-        selectedObs.code,
-        noteText,
-        existingRide?.rideId || null,
-        lastSubmittedReportId
-      );
-      correctLastBtn.disabled = false;
-
-      confirmBox.className = serverOk ? "confirm-box show" : "confirm-box show warn";
-      confirmText.textContent = `Raport actualizat: „${entry.aglomerat_label}” pe linia ${entry.linie}.`;
-      resetReportSelection();
-      fetchStatus();
+    sendReportBtn.addEventListener("click", () => {
+      if (!chosenObs) return;
+      submitReport("urcare", chosenObs.code, chosenObs.label);
     });
 
-    dropoffBtn.addEventListener("click", async () => {
-      const ride = getActiveRide();
-      const noteText = document.getElementById("obsNoteInput").value.trim();
-
-      const { entry, serverOk } = await sendObservation(
-        "coborare",
-        "Am coborât",
-        "coborat",
-        noteText,
-        ride?.rideId || null
-      );
-
-      setActiveRide(null);
-      lastSubmittedReportId = null;
-      bottomSheet.classList.remove("collapsed");
-      bottomSheet.classList.add("reporting-open");
-      logPanel.classList.add("open");
-      openReportBtn.style.display = "none";
-
-      confirmBox.className = serverOk ? "confirm-box show" : "confirm-box show warn";
-      confirmText.textContent = `Coborâre înregistrată la ${entry.statie} (${entry.ora.slice(0, 5)}).`;
-      correctLastBtn.style.display = "none";
-
-      resetReportSelection();
-    });
-
-    document.getElementById("clearLocalDataBtn").addEventListener("click", () => {
+    undoReportBtn.addEventListener("click", async () => {
+      if (!lastSentId) return;
+      const targetId = lastSentId;
+      lastSentId = null;
+      toastBar.classList.remove("show");
+      clearTimeout(undoTimer);
       try {
-        localStorage.removeItem(LOG_STORAGE_KEY);
-        localStorage.removeItem(ACTIVE_RIDE_KEY);
-        localStorage.removeItem(STATE_STORAGE_KEY);
+        const arr = JSON.parse(localStorage.getItem(LOGS_KEY) || "[]").filter((x) => x.id !== targetId);
+        localStorage.setItem(LOGS_KEY, JSON.stringify(arr));
+        await fetch(`${COLLECT_API}/${encodeURIComponent(targetId)}?device_id=${encodeURIComponent(DEVICE_ID)}`, {
+          method: "DELETE",
+        });
       } catch (_) {}
-      lastSubmittedReportId = null;
-      setActiveRide(null);
-      paintLogs();
-      confirmBox.className = "confirm-box show";
-      confirmText.textContent = "Datele locale salvate în acest browser au fost șterse.";
-      correctLastBtn.style.display = "none";
+      fetchStatus();
     });
 
-    vehicleConfirmSelect.addEventListener("change", () => {
-      updateDrawerContext();
+    dropoffBtn.addEventListener("click", () => {
+      submitReport("coborare", "coborat", "Am coborât");
+    });
+
+    document.getElementById("gdprLink").addEventListener("click", () => {
+      document.getElementById("gdprNote").classList.toggle("show");
+    });
+
+    document.getElementById("resetLocalBtn").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(LOGS_KEY);
+        localStorage.removeItem(RIDE_KEY);
+        localStorage.removeItem(STATE_KEY);
+      } catch (_) {}
+      setActiveRide(null);
+      toastMessage.textContent = "Datele locale au fost șterse.";
+      toastBar.classList.add("show");
+      setTimeout(() => toastBar.classList.remove("show"), 3000);
     });
 
     linieSelect.addEventListener("change", () => {
       const found = allLines.find((l) => l.route_id === linieSelect.value);
       if (found) populateDirections(found);
-      saveCurrentState();
+      saveState();
       hasFitted = false;
-      refreshGpsContext();
       fetchStatus();
     });
 
     directieSelect.addEventListener("change", () => {
       populateStops(directieSelect.value, statieSelect.value);
-      saveCurrentState();
+      saveState();
       hasFitted = false;
-      refreshGpsContext();
       fetchStatus();
     });
 
     statieSelect.addEventListener("change", () => {
-      saveCurrentState();
-      const st = getSelectedStopObj();
-      updateGreeting(st ? st.nume : "");
-      updateDrawerContext();
+      saveState();
       hasFitted = false;
-      refreshGpsContext();
-      fetchStatus();
-    });
-
-    ploaieCheck.addEventListener("change", () => {
-      manualPloaie = ploaieCheck.checked;
-      updateDrawerContext();
-      fetchStatus();
-    });
-
-    cursuriCheck.addEventListener("change", () => {
-      manualCursuri = cursuriCheck.checked;
-      updateDrawerContext();
       fetchStatus();
     });
 
     refreshBtn.addEventListener("click", () => {
-      manualPloaie = null;
-      manualCursuri = null;
-      refreshGpsContext();
+      checkGps();
       fetchStatus();
     });
 
-    async function bootstrapApp() {
+    async function init() {
       setActiveRide(getActiveRide());
-      paintLogs();
       try {
         const res = await fetch(LINES_API);
         const json = await res.json();
-        if (!json.ok || !Array.isArray(json.linii) || !json.linii.length) {
-          throw new Error(json.error || "Nu am putut încărca liniile.");
-        }
+        if (!json.ok || !Array.isArray(json.linii) || !json.linii.length) return;
         allLines = json.linii;
+        const saved = loadState();
+        const startLine = (saved && allLines.find((l) => l.route_id === saved.route_id))
+          || allLines.find((l) => l.short_name === "36")
+          || allLines[0];
 
-        const saved = loadSavedState();
-        let initialLine = saved ? allLines.find((l) => l.route_id === saved.route_id) : null;
-        if (!initialLine) {
-          initialLine = allLines.find((l) => l.short_name === "36") || allLines[0];
-        }
-
-        renderLineOptions(initialLine.route_id);
-        populateDirections(initialLine, saved?.directie || null, saved?.statie || "Zimbru");
-        refreshGpsContext();
+        populateLines(startLine.route_id);
+        populateDirections(startLine, saved?.directie || null, saved?.statie || "Zimbru");
+        checkGps();
         await fetchStatus();
         setInterval(() => {
-          refreshGpsContext();
+          checkGps();
           fetchStatus();
         }, 15000);
-      } catch (err) {
-        document.getElementById("statusDot").className = "dot err";
-        document.getElementById("statusText").textContent = "Eroare";
-        document.getElementById("heroAnswer").textContent = "Nu s-au putut încărca liniile";
-        document.getElementById("heroReason").textContent = String(err.message || err);
+      } catch (_) {
+        document.getElementById("heroCaption").textContent = "Verifică conexiunea";
       }
     }
 
-    bootstrapApp();
+    init();
   </script>
 </body>
 </html>
