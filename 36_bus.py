@@ -603,34 +603,44 @@ def api_status(
             v_lon = float(v["longitude"])
             v_stop_idx, snap_dist = closest_stop_index(v_lat, v_lon, stops)
 
-            dist_to_target = haversine_km(v_lat, v_lon, target_stop["lat"], target_stop["lon"])
+            dist_to_target_km = haversine_km(v_lat, v_lon, target_stop["lat"], target_stop["lon"])
+            dist_to_target_m = int(round(dist_to_target_km * 1000))
+
+            # Un vehicul foarte aproape (<= 140m) de stația țintă nu este „trecut”
             has_passed_target = False
-            if target_idx + 1 < len(stops):
+            if dist_to_target_m > 140 and target_idx + 1 < len(stops):
                 next_stop = stops[target_idx + 1]
                 dist_to_next = haversine_km(v_lat, v_lon, next_stop["lat"], next_stop["lon"])
                 seg_len = max(
-                    0.05,
+                    0.06,
                     haversine_km(target_stop["lat"], target_stop["lon"], next_stop["lat"], next_stop["lon"]),
                 )
                 if v_stop_idx > target_idx or (
-                    dist_to_next < dist_to_target and dist_to_target > 0.08 and dist_to_next < seg_len * 0.85
+                    dist_to_next < dist_to_target_km and dist_to_target_km > 0.14 and dist_to_next < seg_len * 0.75
                 ):
                     has_passed_target = True
 
-            dist_along = 0.0
-            if not has_passed_target and v_stop_idx <= target_idx:
-                dist_along += haversine_km(v_lat, v_lon, stops[v_stop_idx]["lat"], stops[v_stop_idx]["lon"])
+            if dist_to_target_m <= 140 and not has_passed_target:
+                dist_along = dist_to_target_km
+                eta_min = 0
+                sosește_acum = True
+            elif not has_passed_target and v_stop_idx <= target_idx:
+                dist_along = haversine_km(v_lat, v_lon, stops[v_stop_idx]["lat"], stops[v_stop_idx]["lon"])
                 for k in range(v_stop_idx, target_idx):
                     dist_along += haversine_km(
                         stops[k]["lat"], stops[k]["lon"],
                         stops[k + 1]["lat"], stops[k + 1]["lon"],
                     )
+                speed_kmh = float(v.get("speed") or 0)
+                avg_speed = speed_kmh if 10.0 <= speed_kmh <= 45.0 else 19.0
+                eta_min = max(1, int(round((dist_along / avg_speed) * 60 + 0.5)))
+                sosește_acum = False
             else:
-                dist_along = dist_to_target
-
-            speed_kmh = float(v.get("speed") or 0)
-            avg_speed = speed_kmh if 10.0 <= speed_kmh <= 45.0 else 19.0
-            eta_min = max(1, int(round((dist_along / avg_speed) * 60 + 0.6)))
+                dist_along = dist_to_target_km
+                speed_kmh = float(v.get("speed") or 0)
+                avg_speed = speed_kmh if 10.0 <= speed_kmh <= 45.0 else 19.0
+                eta_min = max(1, int(round((dist_along / avg_speed) * 60 + 0.5)))
+                sosește_acum = False
 
             meta = classify_vehicle(v, line_data.get("route_type"))
             prog = v_stop_idx / max(1, len(stops) - 1)
@@ -639,7 +649,7 @@ def api_status(
             )
 
             bus_label = str(v.get("label") or v.get("id") or "")
-            sursa_estimare = "Estimare din orar, fără rapoarte recente"
+            sursa_estimare = "Estimare din orar"
             din_rapoarte = False
             raportari_live = 0
 
@@ -659,6 +669,8 @@ def api_status(
                 "lon": v_lon,
                 "speed": speed_kmh,
                 "eta_min": eta_min,
+                "soseste_acum": sosește_acum,
+                "distanta_m": dist_to_target_m,
                 "distanta_km": round(dist_along, 2),
                 "grad_ocupare_procent": occ_pct,
                 "status_locuri": status_locuri,
@@ -672,11 +684,15 @@ def api_status(
 
             on_direction_all.append(bus_obj)
 
-            if not has_passed_target and (v_stop_idx < target_idx or (v_stop_idx == target_idx and snap_dist < 0.12)):
+            if not has_passed_target and (
+                dist_to_target_m <= 140
+                or v_stop_idx < target_idx
+                or (v_stop_idx == target_idx and snap_dist < 0.15)
+            ):
                 approaching.append(bus_obj)
 
-        approaching.sort(key=lambda x: (x["eta_min"], x["distanta_km"]))
-        on_direction_all.sort(key=lambda x: (x["a_trecut_de_statie"], x["eta_min"], x["distanta_km"]))
+        approaching.sort(key=lambda x: (0 if x.get("soseste_acum") else 1, x["eta_min"], x["distanta_km"]))
+        on_direction_all.sort(key=lambda x: (x["a_trecut_de_statie"], 0 if x.get("soseste_acum") else 1, x["eta_min"], x["distanta_km"]))
 
         b1 = approaching[0] if len(approaching) >= 1 else None
         b2 = approaching[1] if len(approaching) >= 2 else None
@@ -705,7 +721,7 @@ def api_status(
             "decizie": decizie,
             "scor_aglomeratie": scor,
             "din_rapoarte": bool(b1 and b1["din_rapoarte"]),
-            "sursa_estimare": b1["sursa_estimare"] if b1 else "Estimare din orar, fără rapoarte recente",
+            "sursa_estimare": b1["sursa_estimare"] if b1 else "Estimare din orar",
             "primul_autobuz": b1,
             "al_doilea_autobuz": b2,
             "toate_autobuzele_traseu": on_direction_all,
