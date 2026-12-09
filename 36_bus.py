@@ -3,6 +3,7 @@ import io
 import json
 import math
 import os
+import re
 import statistics
 import time
 from datetime import date, datetime
@@ -23,22 +24,22 @@ LOGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "urcari_col
 
 ALLOWED_CROWD_CODES = {
     "scaune_libere": {
-        "label": "Locuri libere pe scaune",
+        "label": "Locuri libere",
         "score": 25,
         "aglomerat": False,
     },
     "scaune_ocupate": {
-        "label": "Toate scaunele ocupate",
+        "label": "Scaune ocupate",
         "score": 52,
         "aglomerat": False,
     },
     "in_picioare_spatiu": {
-        "label": "În picioare, cu spațiu",
+        "label": "În picioare",
         "score": 72,
         "aglomerat": True,
     },
     "inghesuit": {
-        "label": "Foarte aglomerat",
+        "label": "Aglomerat",
         "score": 93,
         "aglomerat": True,
     },
@@ -52,7 +53,7 @@ ALLOWED_CROWD_CODES = {
 ALLOWED_QUICK_TAGS = {
     "usa_lenta": "Ușă lentă",
     "clima": "Aer / căldură",
-    "intarziat": "Întârziat în trafic",
+    "intarziat": "Întârziat",
 }
 
 app = FastAPI(title="CTP Iași Live API")
@@ -65,6 +66,12 @@ app.add_middleware(
 
 _CACHE: Dict[str, Tuple[float, Any]] = {}
 _IP_BUCKETS: Dict[str, List[float]] = {}
+
+
+def clean_line_name(raw_name: str, fallback_id: str) -> str:
+    cleaned = re.sub(r"\s+", " ", str(raw_name or fallback_id)).strip()
+    cleaned = re.sub(r"(?<=\d)\.$", "", cleaned).strip()
+    return cleaned or fallback_id
 
 
 def get_api_key() -> str:
@@ -143,12 +150,13 @@ def build_lines_index() -> Dict[str, Any]:
 
     linii_list = []
     by_route_id: Dict[str, Any] = {}
+    seen_names = set()
 
     for r in routes:
         rid = str(r.get("route_id", ""))
         if not rid:
             continue
-        short_name = str(r.get("route_short_name") or rid).strip()
+        short_name = clean_line_name(r.get("route_short_name") or "", rid)
         route_type = r.get("route_type")
         r_trips = trips_by_route.get(rid, [])
         if not r_trips:
@@ -212,6 +220,11 @@ def build_lines_index() -> Dict[str, Any]:
         if not directions_out:
             continue
 
+        dedup_key = f"{short_name.lower()}_{route_type}"
+        if dedup_key in seen_names:
+            continue
+        seen_names.add(dedup_key)
+
         line_entry = {
             "route_id": rid,
             "short_name": short_name,
@@ -227,8 +240,10 @@ def build_lines_index() -> Dict[str, Any]:
 
     def sort_key(item: Dict[str, Any]):
         sn = item["short_name"]
-        digits = "".join(ch for ch in sn if ch.isdigit())
-        return (0 if digits else 1, int(digits) if digits else 9999, sn)
+        m = re.match(r"^(\d+)([a-zA-Z]*)$", sn)
+        if m:
+            return (0, int(m.group(1)), m.group(2).lower())
+        return (1, 9999, sn.lower())
 
     linii_list.sort(key=sort_key)
     result = {"linii": linii_list, "by_route_id": by_route_id}
@@ -339,7 +354,6 @@ def save_collected_logs(items: List[Dict[str, Any]]) -> None:
 def aggregate_live_reports(linie: str, bus_nr: str, logs: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     now_ts = time.time()
     by_device: Dict[str, Dict[str, Any]] = {}
-    last_ts: Optional[float] = None
 
     for item in logs:
         if item.get("eveniment") == "coborare":
@@ -364,10 +378,8 @@ def aggregate_live_reports(linie: str, bus_nr: str, logs: List[Dict[str, Any]]) 
             "weight": 2 if item.get("gps_verificat") else 1,
             "ts": ts,
         }
-        if last_ts is None or ts > last_ts:
-            last_ts = ts
 
-    if len(by_device) < 2:
+    if not by_device:
         return None
 
     entries = list(by_device.values())
@@ -385,36 +397,22 @@ def aggregate_live_reports(linie: str, bus_nr: str, logs: List[Dict[str, Any]]) 
 
     med_score = int(round(statistics.median(weighted)))
     if med_score >= 82:
-        label = "Foarte aglomerat"
+        label = "Aglomerat"
     elif med_score >= 62:
-        label = "În picioare, cu spațiu"
+        label = "În picioare"
     elif med_score >= 42:
-        label = "Toate scaunele ocupate"
+        label = "Scaune ocupate"
     else:
-        label = "Locuri libere pe scaune"
+        label = "Liber"
 
+    cnt = len(by_device)
+    sursa_txt = "Din 1 raport recent" if cnt == 1 else f"Din {cnt} rapoarte recente"
     return {
         "score": med_score,
         "status": label,
-        "raportari_independente": len(by_device),
-        "sursa": f"Din {len(by_device)} rapoarte recente",
+        "raportari_independente": cnt,
+        "sursa": sursa_txt,
     }
-
-
-def count_recent_reports(linie: str, bus_nr: str, logs: List[Dict[str, Any]]) -> int:
-    now_ts = time.time()
-    devs = set()
-    for item in logs:
-        if item.get("eveniment") == "coborare":
-            continue
-        if str(item.get("linie") or "") != str(linie):
-            continue
-        if bus_nr and item.get("bus_nr") and str(item.get("bus_nr")) != str(bus_nr):
-            continue
-        ts = parse_iso_ts(item.get("primit_la"))
-        if ts is not None and (now_ts - ts) <= 1200:
-            devs.add(str(item.get("device_id") or item.get("id") or ""))
-    return len(devs)
 
 
 def estimate_occupancy(
@@ -451,13 +449,13 @@ def estimate_occupancy(
     score = int(round(max(10, min(97, base + mid_factor * 16))))
 
     if score >= 82:
-        status = "Foarte aglomerat"
+        status = "Aglomerat"
     elif score >= 62:
-        status = "În picioare, cu spațiu"
+        status = "În picioare"
     elif score >= 42:
-        status = "Toate scaunele ocupate"
+        status = "Scaune ocupate"
     else:
-        status = "Locuri libere pe scaune"
+        status = "Liber"
 
     return score, status
 
@@ -580,7 +578,7 @@ def api_status(
         target_stop = stops[target_idx]
 
         now_dt = datetime.now(TZ)
-        auto_cursuri, este_vacanta, nume_vacanta = is_university_session(now_dt.date())
+        auto_cursuri, este_vacanta, _ = is_university_session(now_dt.date())
         final_cursuri = auto_cursuri if cursuri is None else bool(cursuri)
         final_ploaie = False if ploaie is None else bool(ploaie)
 
@@ -641,14 +639,17 @@ def api_status(
             )
 
             bus_label = str(v.get("label") or v.get("id") or "")
-            recent_cnt = count_recent_reports(line_data["short_name"], bus_label, collected_logs)
-            sursa_estimare = f"Estimare · {recent_cnt} rapoarte recente"
+            sursa_estimare = "Estimare din orar, fără rapoarte recente"
+            din_rapoarte = False
+            raportari_live = 0
 
             live_agg = aggregate_live_reports(line_data["short_name"], bus_label, collected_logs)
             if live_agg:
                 occ_pct = live_agg["score"]
                 status_locuri = live_agg["status"]
                 sursa_estimare = live_agg["sursa"]
+                din_rapoarte = True
+                raportari_live = live_agg["raportari_independente"]
 
             in_capat = v_stop_idx == 0 and snap_dist < 0.15
             bus_obj = {
@@ -662,7 +663,8 @@ def api_status(
                 "grad_ocupare_procent": occ_pct,
                 "status_locuri": status_locuri,
                 "sursa_estimare": sursa_estimare,
-                "raportari_live": recent_cnt,
+                "din_rapoarte": din_rapoarte,
+                "raportari_live": raportari_live,
                 "in_capat_plecare": in_capat,
                 "a_trecut_de_statie": has_passed_target,
                 **meta,
@@ -688,12 +690,6 @@ def api_status(
             else:
                 decizie = "URCA"
 
-        context_note = ""
-        if final_cursuri and not este_vacanta and now_dt.weekday() < 5:
-            context_note = "Zi de cursuri, e posibil să fie aglomerat"
-        elif final_ploaie:
-            context_note = "Pe ploaie se umplu mai repede"
-
         return {
             "ok": True,
             "linie": line_data["short_name"],
@@ -706,9 +702,10 @@ def api_status(
             "este_vacanta": este_vacanta,
             "cursuri": final_cursuri,
             "ploaie": final_ploaie,
-            "context_note": context_note,
             "decizie": decizie,
             "scor_aglomeratie": scor,
+            "din_rapoarte": bool(b1 and b1["din_rapoarte"]),
+            "sursa_estimare": b1["sursa_estimare"] if b1 else "Estimare din orar, fără rapoarte recente",
             "primul_autobuz": b1,
             "al_doilea_autobuz": b2,
             "toate_autobuzele_traseu": on_direction_all,
