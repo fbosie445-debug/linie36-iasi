@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linia 36 Iași — Live &amp; Predicție Aglomerație</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-soft: #263349;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 840px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 12px; }
+    .badge-36 {
+      background: var(--blue);
+      color: #082f49;
+      font-weight: 800;
+      font-size: 1.35rem;
+      padding: 8px 14px;
+      border-radius: 12px;
+    }
+    h1 { font-size: 1.25rem; }
+    h2 { font-size: 1.05rem; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.err { background: var(--red); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .controls-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .controls-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .controls-top { grid-template-columns: 1fr; }
+    }
+    select, input[type="number"], input[type="text"], button {
+      background: var(--card-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    input[type="number"], input[type="text"] { cursor: text; }
+    button:hover { border-color: var(--blue); }
+    button.btn-primary {
+      background: var(--blue);
+      color: #082f49;
+      border-color: var(--blue);
+      font-weight: 800;
+    }
+    button.btn-primary:hover { filter: brightness(1.06); }
+    button.btn-danger { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    button.btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 8px; }
+
+    .toggles-wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    label.toggle {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--blue); }
+    .auto-hint { font-size: 0.78rem; color: var(--muted); }
+
+    .decision-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-left: 6px solid var(--green);
+    }
+    .decision-box.wait { border-left-color: var(--amber); }
+    .decision-box.warn { border-left-color: var(--red); }
+
+    .decision-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .decision-title { font-size: 1.7rem; font-weight: 800; margin: 4px 0; }
+    .decision-reason { color: var(--muted); font-size: 0.95rem; line-height: 1.45; max-width: 610px; }
+
+    .score-circle {
+      min-width: 112px;
+      text-align: center;
+      background: var(--card-soft);
+      padding: 12px 16px;
+      border-radius: 14px;
+    }
+    .score-val { font-size: 1.9rem; font-weight: 800; }
+    .score-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .bus-card h3 { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+    .bus-eta { font-size: 1.65rem; font-weight: 800; color: var(--blue); }
+    .bus-meta { font-size: 0.88rem; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .cap-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .cap-mare { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .cap-mic { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    #busMap {
+      height: 410px;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    #busMap .leaflet-tile-pane {
+      filter: invert(90%) hue-rotate(180deg) brightness(92%) contrast(95%);
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .bus-marker-pin {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: #08121e;
+      font-weight: 800;
+      font-size: 11px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+    }
+    .station-pin-label {
+      background: rgba(15, 23, 42, 0.92);
+      color: #e2e8f0;
+      border: 1px solid #38bdf8;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      transform: translate(-50%, -130%);
+    }
+
+    .buses-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .bus-chip {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    /* Secțiune Jurnal / Înregistrare la urcare */
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .log-context-bar {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .log-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 680px) {
+      .log-grid { grid-template-columns: 1fr; }
+    }
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-group label { font-size: 0.78rem; color: var(--muted); }
+    .crowd-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .crowd-pills { grid-template-columns: repeat(2, 1fr); }
+    }
+    .crowd-btn {
+      padding: 10px 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 10px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .crowd-btn.active-lejer { border-color: var(--green); background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .crowd-btn.active-moderat { border-color: var(--blue); background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .crowd-btn.active-aglomerat { border-color: var(--amber); background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .crowd-btn.active-full { border-color: var(--red); background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+
+    .log-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .log-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .log-item {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .log-item-main { line-height: 1.4; }
+    .log-saved-msg { font-size: 0.84rem; color: var(--green); min-height: 20px; }
+
+    .footer-note { color: var(--muted); font-size: 0.78rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-wrap">
+        <div class="badge-36">36</div>
+        <div>
+          <h1 id="routeHeaderTitle">Sens: Rond Dacia → Breazu</h1>
+          <div class="subtitle" id="contextSubtitle">Monitorizare GPS live (CTP Iași) + Capacitate &amp; locuri</div>
+        </div>
+      </div>
+      <div class="status-pill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Se conectează...</span>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="controls-top">
+        <select id="directieSelect">
+          <option value="dacia_breazu" selected>Sens: Rond Dacia → Breazu (21 stații)</option>
+          <option value="breazu_dacia">Sens: Breazu → Rond Dacia (19 stații)</option>
+        </select>
+
+        <select id="statieSelect"></select>
+      </div>
+
+      <div class="controls-bottom">
+        <div class="toggles-wrap">
+          <label class="toggle">
+            <input type="checkbox" id="ploaieCheck" />
+            Ploaie / Ninsoare
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="cursuriCheck" />
+            Perioadă cursuri
+          </label>
+          <span class="auto-hint" id="autoModeHint">(Auto după dată, oră &amp; meteo Iași)</span>
+        </div>
+        <button id="refreshBtn" type="button">Actualizează</button>
+      </div>
+    </div>
+
+    <div class="card decision-box" id="decisionBox">
+      <div>
+        <div class="decision-label">Recomandare acum</div>
+        <div class="decision-title" id="decizieText">Se încarcă...</div>
+        <div class="decision-reason" id="motivText">Preluăm pozițiile GPS ale autobuzelor 36...</div>
+      </div>
+      <div class="score-circle">
+        <div class="score-val" id="scorText">--%</div>
+        <div class="score-sub">Grad ocupare</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card bus-card">
+        <h3>Primul autobuz 36 (pe sens)</h3>
+        <div class="bus-eta" id="bus1Eta">-- min</div>
+        <div class="bus-meta" id="bus1Meta">Aștept date GPS...</div>
+      </div>
+      <div class="card bus-card">
+        <h3>Al doilea autobuz 36 (pe sens)</h3>
+        <div class="bus-eta" id="bus2Eta">-- min</div>
+        <div class="bus-meta" id="bus2Meta">Aștept date GPS...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong>Hartă live — Autobuze 36 pe sensul ales (<span id="activeCount">0</span>)</strong>
+        <span class="subtitle" id="lastUpdate">--:--:--</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span> Stația selectată</span>
+        <span class="legend-item"><span class="swatch" style="background:#c084fc;"></span> Stațiile sensului ales</span>
+        <span class="legend-item"><span class="swatch" style="background:#22c55e;"></span> Primul 36 care ajunge la tine</span>
+        <span class="legend-item"><span class="swatch" style="background:#f59e0b;"></span> Următoarele 36 pe același sens</span>
+      </div>
+      <div id="busMap"></div>
+      <div id="busesChips" class="buses-chips">
+        <span class="subtitle">Se încarcă vehiculele...</span>
+      </div>
+    </div>
+
+    <!-- Secțiune nouă: Înregistrare la urcarea în autobuz -->
+    <div class="card" id="boardingLogCard">
+      <div class="log-header">
+        <div>
+          <h2>🚌 Am urcat în 36 — Înregistrează situația reală</h2>
+          <div class="subtitle">Ia automat data, ora, vremea și perioada de cursuri la momentul apăsării</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-sm" id="exportJsonBtn">Export JSON</button>
+          <button type="button" class="btn-sm" id="exportCsvBtn">Export CSV</button>
+          <button type="button" class="btn-sm btn-danger" id="clearLogBtn">Șterge (<span id="logCountBadge">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="log-context-bar" id="liveLogPreview">
+        Context curent: se preia data, ora, vremea și statusul cursurilor...
+      </div>
+
+      <div class="crowd-pills" id="crowdSelector">
+        <button type="button" class="crowd-btn" data-crowd="Liber / Lejer">🟢 Liber / Lejer</button>
+        <button type="button" class="crowd-btn" data-crowd="Moderat">🔵 Moderat</button>
+        <button type="button" class="crowd-btn active-aglomerat" data-crowd="Aglomerat">🟡 Aglomerat</button>
+        <button type="button" class="crowd-btn" data-crowd="Foarte aglomerat / Înghesuit">🔴 Înghesuit / Full</button>
+      </div>
+
+      <div class="log-grid">
+        <div class="field-group">
+          <label for="locuriEstSelect">Situație locuri estimată</label>
+          <select id="locuriEstSelect">
+            <option value="Multe locuri pe scaune">Multe locuri pe scaune</option>
+            <option value="Câteva locuri pe scaune">Câteva locuri pe scaune</option>
+            <option value="Fără scaune, loc lejer în picioare">Fără scaune, loc lejer în picioare</option>
+            <option value="Puține locuri în picioare" selected>Puține locuri în picioare</option>
+            <option value="0 locuri / foarte înghesuit">0 locuri / foarte înghesuit</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="locuriNumInput">Nr. estimat locuri libere (opțional)</label>
+          <input type="number" id="locuriNumInput" min="0" max="120" placeholder="ex: 4" />
+        </div>
+
+        <div class="field-group">
+          <label for="busNrInput">Nr. parc bus / notă scurtă (opțional)</label>
+          <input type="text" id="busNrInput" placeholder="ex: #1927 sau elevi liceu" />
+        </div>
+      </div>
+
+      <div class="log-actions">
+        <div class="log-saved-msg" id="logSavedMsg"></div>
+        <button type="button" class="btn-primary" id="saveBoardingBtn">Salvează urcarea acum</button>
+      </div>
+
+      <div class="log-list" id="boardingLogList"></div>
+    </div>
+
+    <div class="footer-note">
+      Date GPS live: Tranzy &amp; CTP Iași • Capacitate calculată după nr. parc CTP • Traseu pe străzi: OSRM
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000/api/linie36/status";
+    const ROUTE_API_BASE = "http://127.0.0.1:8000/api/linie36/traseu";
+    const STORAGE_KEY = "linie36_boarding_logs_v1";
+
+    const COORDS_STATII = {
+      "Rond Dacia": [47.168769, 27.540745],
+      "Columnei": [47.166632, 27.545080],
+      "Bicaz": [47.166691, 27.551989],
+      "Zimbru": [47.166701, 27.556584],
+      "Minerva": [47.163679, 27.563378],
+      "Familial": [47.162381, 27.566124],
+      "Pasaj Alexandru Cel Bun": [47.163125, 27.572862],
+      "Gară": [47.165736, 27.571424],
+      "Piața Unirii": [47.165548, 27.580825],
+      "Piața Independenței": [47.167720, 27.581660],
+      "Universitate": [47.175072, 27.572025],
+      "Triumf": [47.177950, 27.568650],
+      "George Coșbuc": [47.179850, 27.566950],
+      "Piața Mihai Eminescu": [47.181550, 27.565350],
+      "Stadion": [47.185804, 27.562981],
+      "Rond Copou": [47.190952, 27.558539],
+      "Casa Mihail Sadoveanu": [47.195618, 27.554505],
+      "Str. Podgoriilor": [47.197098, 27.551984],
+      "Liceul Agricol": [47.198578, 27.543519],
+      "Seminarul Teologic": [47.200571, 27.538771],
+      "Stațiunea Viticolă": [47.207000, 27.536900],
+      "Breazu": [47.213800, 27.535100],
+    };
+
+    const TRASEE_36 = {
+      dacia_breazu: [
+        "Rond Dacia", "Columnei", "Bicaz", "Zimbru", "Minerva", "Familial",
+        "Pasaj Alexandru Cel Bun", "Gară", "Piața Unirii", "Piața Independenței",
+        "Universitate", "Triumf", "George Coșbuc", "Stadion", "Rond Copou",
+        "Casa Mihail Sadoveanu", "Str. Podgoriilor", "Liceul Agricol",
+        "Seminarul Teologic", "Stațiunea Viticolă", "Breazu"
+      ],
+      breazu_dacia: [
+        "Breazu", "Stațiunea Viticolă", "Seminarul Teologic",
+        "Liceul Agricol", "Str. Podgoriilor", "Casa Mihail Sadoveanu", "Rond Copou",
+        "Stadion", "George Coșbuc", "Triumf", "Universitate",
+        "Piața Mihai Eminescu", "Gară", "Pasaj Alexandru Cel Bun", "Minerva",
+        "Zimbru", "Bicaz", "Columnei", "Rond Dacia"
+      ],
+    };
+
+    const directieSelect = document.getElementById("directieSelect");
+    const statieSelect = document.getElementById("statieSelect");
+    const ploaieCheck = document.getElementById("ploaieCheck");
+    const cursuriCheck = document.getElementById("cursuriCheck");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    let manualPloaieOverride = null;
+    let manualCursuriOverride = null;
+    let lastLiveSnapshot = null;
+    let selectedCrowdLevel = "Aglomerat";
+    const routeBundleCache = new Map();
+
+    function populateStationsDropdown(directie, keepStation = null) {
+      const list = TRASEE_36[directie] || TRASEE_36.dacia_breazu;
+      statieSelect.innerHTML = list
+        .map((nume, idx) => `<option value="${nume}">${idx + 1}. ${nume}</option>`)
+        .join("");
+
+      if (keepStation && list.includes(keepStation)) {
+        statieSelect.value = keepStation;
+      } else if (list.includes("Universitate")) {
+        statieSelect.value = "Universitate";
+      }
+
+      document.getElementById("routeHeaderTitle").textContent =
+        directie === "dacia_breazu"
+          ? "Sens: Rond Dacia → Breazu"
+          : "Sens: Breazu → Rond Dacia";
+      updateLiveLogPreview();
+    }
+
+    const busMap = L.map("busMap").setView(COORDS_STATII["Universitate"], 13);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Tiles &copy; Esri",
+      maxZoom: 19,
+    }).addTo(busMap);
+
+    busMap.on("click", (e) => {
+      const lat = e.latlng.lat.toFixed(6);
+      const lon = e.latlng.lng.toFixed(6);
+      L.popup()
+        .setLatLng(e.latlng)
+        .setContent(`Coordonate: <code>${lat}, ${lon}</code>`)
+        .openOn(busMap);
+    });
+
+    const stationsLayer = L.layerGroup().addTo(busMap);
+    let routeLine = null;
+
+    const animatedBuses = new Map();
+    let hasFittedOnce = false;
+
+    async function getRouteBundle(directie) {
+      if (routeBundleCache.has(directie)) {
+        return routeBundleCache.get(directie);
+      }
+      try {
+        const r = await fetch(`${ROUTE_API_BASE}?directie=${encodeURIComponent(directie)}`);
+        if (r.ok) {
+          const j = await r.json();
+          if (j.ok && Array.isArray(j.puncte) && j.puncte.length >= 2) {
+            routeBundleCache.set(directie, j);
+            return j;
+          }
+        }
+      } catch (_) {}
+
+      const list = TRASEE_36[directie] || TRASEE_36.dacia_breazu;
+      return {
+        puncte: list.map((nume) => COORDS_STATII[nume]).filter(Boolean),
+        statii_aliniate: list.map((nume, idx) => ({
+          index: idx + 1,
+          nume,
+          lat: COORDS_STATII[nume][0],
+          lon: COORDS_STATII[nume][1],
+        })),
+      };
+    }
+
+    async function renderStations(directie, selectedStation) {
+      stationsLayer.clearLayers();
+      const bundle = await getRouteBundle(directie);
+
+      if (routeLine) busMap.removeLayer(routeLine);
+      routeLine = L.polyline(bundle.puncte, {
+        color: "#a855f7",
+        weight: 4,
+        opacity: 0.9,
+      }).addTo(stationsLayer);
+
+      (bundle.statii_aliniate || []).forEach((st) => {
+        const coords = [st.lat, st.lon];
+        const isSelected = st.nume === selectedStation;
+
+        L.circleMarker(coords, {
+          radius: isSelected ? 8 : 5.5,
+          color: "#ffffff",
+          weight: 1.5,
+          fillColor: isSelected ? "#38bdf8" : "#c084fc",
+          fillOpacity: 0.95,
+        })
+          .bindPopup(`<strong>${st.index}. ${st.nume}</strong><br><small>${coords[0].toFixed(6)}, ${coords[1].toFixed(6)}</small>`)
+          .addTo(stationsLayer);
+
+        if (isSelected) {
+          L.marker(coords, {
+            interactive: false,
+            icon: L.divIcon({
+              className: "",
+              html: `<div class="station-pin-label">📍 ${st.index}. ${st.nume}</div>`,
+              iconSize: [0, 0],
+            }),
+          }).addTo(stationsLayer);
+        }
+      });
+    }
+
+    function createBusIcon(labelText, color, isFirst) {
+      const scale = isFirst ? "font-size:12px; padding:4px 8px;" : "";
+      return L.divIcon({
+        className: "",
+        html: `<div class="bus-marker-pin" style="background:${color}; ${scale}">🚌 ${labelText}</div>`,
+        iconSize: [0, 0],
+      });
+    }
+
+    function syncBusesTarget(buses, selectedStation) {
+      const activeIds = new Set();
+      const stCoord = COORDS_STATII[selectedStation] || COORDS_STATII["Universitate"];
+      const bounds = [stCoord];
+
+      (buses || []).forEach((b, idx) => {
+        if (typeof b.lat !== "number" || typeof b.lon !== "number") return;
+        const key = String(b.id ?? b.label ?? idx);
+        activeIds.add(key);
+        const targetLatLng = [b.lat, b.lon];
+        bounds.push(targetLatLng);
+
+        const isFirst = idx === 0;
+        const color = isFirst ? "#22c55e" : "#f59e0b";
+        const sizeTag = b.categorie === "MIC" ? "MIC" : "MARE";
+        const labelText = `#${b.label || b.id || key} (${sizeTag})`;
+        const capatNote = b.in_capat_plecare ? `<br><em>Staționează ~${b.stationare_capat_min} min la capăt</em>` : "";
+        const popupHtml =
+          `<strong>${labelText}</strong> — ${b.model || ""}<br>` +
+          `Capacitate: <strong>${b.capacitate_totala} locuri</strong> (${b.locuri_scaune} scaune)<br>` +
+          `Ocupare: <strong>~${b.grad_ocupare_procent}%</strong> (${b.status_locuri})<br>` +
+          `ETA: <strong>~${b.eta_min} min</strong> • ${b.distanta_km} km • ${b.speed_kmh} km/h${capatNote}`;
+
+        if (animatedBuses.has(key)) {
+          const entry = animatedBuses.get(key);
+          const currentPos = entry.marker.getLatLng();
+          entry.from = [currentPos.lat, currentPos.lng];
+          entry.to = targetLatLng;
+          entry.startTime = performance.now();
+          entry.duration = 4000;
+          entry.marker.setIcon(createBusIcon(labelText, color, isFirst));
+          entry.marker.bindPopup(popupHtml);
+        } else {
+          const marker = L.marker(targetLatLng, {
+            icon: createBusIcon(labelText, color, isFirst),
+          })
+            .bindPopup(popupHtml)
+            .addTo(busMap);
+
+          animatedBuses.set(key, {
+            marker,
+            from: targetLatLng,
+            to: targetLatLng,
+            startTime: performance.now(),
+            duration: 1000,
+          });
+        }
+      });
+
+      for (const [key, entry] of animatedBuses.entries()) {
+        if (!activeIds.has(key)) {
+          busMap.removeLayer(entry.marker);
+          animatedBuses.delete(key);
+        }
+      }
+
+      const chipsEl = document.getElementById("busesChips");
+      if (!buses || buses.length === 0) {
+        chipsEl.innerHTML = `<span class="subtitle">Niciun autobuz 36 activ care să se apropie de această stație pe sensul ales.</span>`;
+      } else {
+        chipsEl.innerHTML = buses
+          .map((b, idx) => {
+            const color = idx === 0 ? "#22c55e" : "#f59e0b";
+            const badgeClass = b.categorie === "MIC" ? "cap-mic" : "cap-mare";
+            const capatTag = b.in_capat_plecare ? ` • <em>(+${b.stationare_capat_min}m la capăt)</em>` : "";
+            return `
+              <div class="bus-chip" style="border-left-color:${color};">
+                <strong>#${b.label || b.id}</strong>
+                <span class="cap-badge ${badgeClass}">${b.categorie} • ${b.capacitate_totala} locuri</span>
+                • <span style="color:var(--blue); font-weight:700;">~${b.eta_min} min</span>
+                <div class="subtitle">${b.model} • ${b.status_locuri}${capatTag}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      if (!hasFittedOnce && bounds.length > 1) {
+        busMap.fitBounds(bounds, { padding: [32, 32], maxZoom: 15 });
+        hasFittedOnce = true;
+      }
+    }
+
+    function animateStep(now) {
+      for (const entry of animatedBuses.values()) {
+        const elapsed = now - entry.startTime;
+        const t = Math.min(1, Math.max(0, elapsed / entry.duration));
+        const ease = 1 - Math.pow(1 - t, 2);
+        const lat = entry.from[0] + (entry.to[0] - entry.from[0]) * ease;
+        const lng = entry.from[1] + (entry.to[1] - entry.from[1]) * ease;
+        entry.marker.setLatLng([lat, lng]);
+      }
+      requestAnimationFrame(animateStep);
+    }
+    requestAnimationFrame(animateStep);
+
+    function getScoreColor(score) {
+      if (score >= 75) return "var(--red)";
+      if (score >= 55) return "var(--amber)";
+      return "var(--green)";
+    }
+
+    function buildCurrentContextSnapshot() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const dataLocala = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const oraLocala = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const isWeekend = now.getDay() === 0 || now.getDay() === 6;
+
+      const ploaie = lastLiveSnapshot && typeof lastLiveSnapshot.ploaie === "boolean"
+        ? lastLiveSnapshot.ploaie
+        : ploaieCheck.checked;
+      const cursuri = lastLiveSnapshot && typeof lastLiveSnapshot.cursuri === "boolean"
+        ? lastLiveSnapshot.cursuri
+        : cursuriCheck.checked;
+      const esteVacanta = lastLiveSnapshot ? Boolean(lastLiveSnapshot.este_vacanta) : false;
+      const numeVacanta = lastLiveSnapshot ? (lastLiveSnapshot.nume_vacanta || null) : null;
+
+      const firstBus = lastLiveSnapshot && lastLiveSnapshot.primul_autobuz ? lastLiveSnapshot.primul_autobuz : null;
+
+      return {
+        data: dataLocala,
+        ora: oraLocala,
+        zi_saptamana: now.toLocaleDateString("ro-RO", { weekday: "short" }),
+        este_weekend: isWeekend,
+        ploaie,
+        cursuri,
+        este_vacanta: esteVacanta,
+        nume_vacanta: numeVacanta,
+        directie: directieSelect.value,
+        sens_label: directieSelect.value === "dacia_breazu" ? "Dacia -> Breazu" : "Breazu -> Dacia",
+        statie: statieSelect.value,
+        bus_apropiat_label: firstBus ? String(firstBus.label || firstBus.id || "") : "",
+        bus_apropiat_categorie: firstBus ? (firstBus.categorie || "") : "",
+        bus_apropiat_capacitate: firstBus ? (firstBus.capacitate_totala || null) : null,
+        estimare_model_procent: lastLiveSnapshot ? lastLiveSnapshot.scor_aglomeratie : null,
+      };
+    }
+
+    function updateLiveLogPreview() {
+      const snap = buildCurrentContextSnapshot();
+      const meteoTxt = snap.ploaie ? "Ploaie/Ninsoare" : "Fără precipitații";
+      const cursuriTxt = snap.este_vacanta
+        ? `Vacanță (${snap.nume_vacanta || "activă"})`
+        : (snap.este_weekend ? "Weekend" : (snap.cursuri ? "Perioadă cursuri" : "Fără cursuri"));
+      const busTxt = snap.bus_apropiat_label
+        ? ` • Bus apropiat: #${snap.bus_apropiat_label} (${snap.bus_apropiat_categorie}, ${snap.bus_apropiat_capacitate} locuri)`
+        : "";
+
+      document.getElementById("liveLogPreview").innerHTML =
+        `Va înregistra: <strong>${snap.data}</strong> la <strong>${snap.ora}</strong> (${snap.zi_saptamana}) • ` +
+        `<strong>${snap.statie}</strong> (${snap.sens_label}) • ` +
+        `Vreme: <strong>${meteoTxt}</strong> • <strong>${cursuriTxt}</strong>${busTxt}`;
+    }
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLogs(logs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    function renderLogs() {
+      const logs = loadLogs();
+      const listEl = document.getElementById("boardingLogList");
+      document.getElementById("logCountBadge").textContent = String(logs.length);
+
+      if (logs.length === 0) {
+        listEl.innerHTML = `<div class="subtitle">Nicio urcare înregistrată încă. Apasă „Salvează urcarea acum” când intri în autobuz.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = logs
+        .slice()
+        .reverse()
+        .map((item) => {
+          const meteoTxt = item.ploaie ? "Ploaie/Ninsoare" : "Uscat";
+          const cursuriTxt = item.este_vacanta ? "Vacanță" : (item.este_weekend ? "Weekend" : (item.cursuri ? "Cursuri" : "Fără cursuri"));
+          const locuriNumTxt = (item.locuri_libere_num !== null && item.locuri_libere_num !== "")
+            ? ` (~${item.locuri_libere_num} locuri)`
+            : "";
+          const busTxt = item.bus_nr ? ` • Bus: <strong>${item.bus_nr}</strong>` : "";
+          const notaTxt = item.nota ? ` • <em>${item.nota}</em>` : "";
+
+          return `
+            <div class="log-item">
+              <div class="log-item-main">
+                <strong>${item.data} ${item.ora}</strong> • <strong>${item.statie}</strong> (${item.sens_label})<br>
+                Stare: <strong>${item.aglomerat_label}</strong> • Locuri: <strong>${item.locuri_estimare}${locuriNumTxt}</strong><br>
+                <span class="subtitle">${meteoTxt} • ${cursuriTxt}${busTxt}${notaTxt}</span>
+              </div>
+              <button type="button" class="btn-sm btn-danger" onclick="deleteLogEntry('${item.id}')">✕</button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    window.deleteLogEntry = function(id) {
+      const updated = loadLogs().filter((x) => x.id !== id);
+      saveLogs(updated);
+      renderLogs();
+    };
+
+    document.querySelectorAll(".crowd-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedCrowdLevel = btn.dataset.crowd;
+        document.querySelectorAll(".crowd-btn").forEach((b) => {
+          b.className = "crowd-btn";
+        });
+        if (selectedCrowdLevel === "Liber / Lejer") btn.classList.add("active-lejer");
+        else if (selectedCrowdLevel === "Moderat") btn.classList.add("active-moderat");
+        else if (selectedCrowdLevel === "Aglomerat") btn.classList.add("active-aglomerat");
+        else btn.classList.add("active-full");
+      });
+    });
+
+    document.getElementById("saveBoardingBtn").addEventListener("click", () => {
+      const snap = buildCurrentContextSnapshot();
+      const locuriEst = document.getElementById("locuriEstSelect").value;
+      const locuriNumRaw = document.getElementById("locuriNumInput").value.trim();
+      const busOrNoteRaw = document.getElementById("busNrInput").value.trim();
+
+      let busNr = snap.bus_apropiat_label || "";
+      let nota = "";
+      if (busOrNoteRaw) {
+        if (/^#?\d{3,5}$/.test(busOrNoteRaw)) {
+          busNr = busOrNoteRaw.replace(/^#/, "");
+        } else {
+          nota = busOrNoteRaw;
+        }
+      }
+
+      const entry = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        ...snap,
+        aglomerat: !selectedCrowdLevel.startsWith("Liber") && !selectedCrowdLevel.startsWith("Moderat"),
+        aglomerat_label: selectedCrowdLevel,
+        locuri_estimare: locuriEst,
+        locuri_libere_num: locuriNumRaw === "" ? null : Number(locuriNumRaw),
+        bus_nr: busNr,
+        nota,
+      };
+
+      const logs = loadLogs();
+      logs.push(entry);
+      saveLogs(logs);
+      renderLogs();
+
+      document.getElementById("locuriNumInput").value = "";
+      document.getElementById("busNrInput").value = "";
+      const msgEl = document.getElementById("logSavedMsg");
+      msgEl.textContent = `Salvat (${entry.ora}): ${entry.aglomerat_label} • ${entry.locuri_estimare}`;
+      setTimeout(() => { msgEl.textContent = ""; }, 4000);
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const logs = loadLogs();
+      const blob = new Blob([JSON.stringify(logs, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `linie36_urcari_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const logs = loadLogs();
+      if (logs.length === 0) return;
+      const headers = [
+        "data", "ora", "zi_saptamana", "statie", "sens_label",
+        "ploaie", "cursuri", "este_weekend", "este_vacanta",
+        "aglomerat", "aglomerat_label", "locuri_estimare", "locuri_libere_num",
+        "bus_nr", "estimare_model_procent", "nota"
+      ];
+      const escapeCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [
+        headers.join(","),
+        ...logs.map((r) => headers.map((h) => escapeCsv(r[h])).join(",")),
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `linie36_urcari_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("clearLogBtn").addEventListener("click", () => {
+      const logs = loadLogs();
+      if (logs.length === 0) return;
+      if (confirm(`Ștergi toate cele ${logs.length} înregistrări salvate?`)) {
+        saveLogs([]);
+        renderLogs();
+      }
+    });
+
+    async function fetchLiveStatus() {
+      const params = new URLSearchParams({
+        statie: statieSelect.value,
+        directie: directieSelect.value,
+      });
+      if (manualPloaieOverride !== null) params.set("ploaie", manualPloaieOverride);
+      if (manualCursuriOverride !== null) params.set("cursuri", manualCursuriOverride);
+
+      const dot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+
+      try {
+        const res = await fetch(`${API_BASE}?${params.toString()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Eroare API");
+
+        lastLiveSnapshot = data;
+        ploaieCheck.checked = Boolean(data.ploaie);
+        cursuriCheck.checked = Boolean(data.cursuri);
+
+        const modText = [];
+        modText.push(manualPloaieOverride !== null ? "Meteo: manual" : "Meteo: auto");
+        if (manualCursuriOverride !== null) {
+          modText.push("Cursuri: manual");
+        } else {
+          modText.push(data.este_vacanta ? `Vacanță (${data.nume_vacanta})` : "Cursuri: auto");
+        }
+        document.getElementById("autoModeHint").textContent = `(${modText.join(" • ")})`;
+
+        if (data.data_locala) {
+          const stareZi = data.este_vacanta
+            ? `Vacanță (${data.nume_vacanta || "2026-2027"})`
+            : (data.este_weekend ? "Weekend" : "Zi de cursuri");
+          document.getElementById("contextSubtitle").textContent =
+            `${data.data_locala} • ${stareZi} • CTP Iași + Open-Meteo`;
+        }
+
+        dot.className = "dot live";
+        statusText.textContent = `Live • ${data.autobuze_active_36} pe sens (${data.total_autobuze_linie} total)`;
+        document.getElementById("lastUpdate").textContent = `Actualizat la ${data.ora_locala}`;
+        document.getElementById("activeCount").textContent = data.autobuze_active_36;
+
+        const box = document.getElementById("decisionBox");
+        box.className = "card decision-box";
+        if (data.decizie.includes("ASTEAPTA") || data.decizie.includes("NICIUN")) box.classList.add("wait");
+        else if (data.scor_aglomeratie >= 75) box.classList.add("warn");
+
+        document.getElementById("decizieText").textContent = data.decizie;
+        document.getElementById("motivText").textContent = data.motiv;
+
+        const scorEl = document.getElementById("scorText");
+        scorEl.textContent = `${data.scor_aglomeratie}%`;
+        scorEl.style.color = getScoreColor(data.scor_aglomeratie);
+
+        if (data.primul_autobuz) {
+          const b1 = data.primul_autobuz;
+          const b1Badge = b1.categorie === "MIC" ? "cap-mic" : "cap-mare";
+          const b1Capat = b1.in_capat_plecare ? ` • <em>+${b1.stationare_capat_min} min la capăt</em>` : "";
+          document.getElementById("bus1Eta").innerHTML =
+            `~${b1.eta_min} min <span class="cap-badge ${b1Badge}">${b1.categorie} • ${b1.capacitate_totala} locuri</span>`;
+          document.getElementById("bus1Meta").innerHTML =
+            `Vehicul <strong>#${b1.label || b1.id}</strong> (${b1.model})<br>` +
+            `Capacitate: <strong>${b1.capacitate_totala} locuri</strong> (${b1.locuri_scaune} scaune) • <strong>${b1.status_locuri}</strong><br>` +
+            `Distanță: ${b1.distanta_km} km • Viteză: ${b1.speed_kmh} km/h${b1Capat}`;
+        } else {
+          document.getElementById("bus1Eta").textContent = "Indisponibil";
+          document.getElementById("bus1Meta").textContent = "Niciun vehicul spre această stație pe sensul ales.";
+        }
+
+        if (data.al_doilea_autobuz) {
+          const b2 = data.al_doilea_autobuz;
+          const b2Badge = b2.categorie === "MIC" ? "cap-mic" : "cap-mare";
+          const b2Capat = b2.in_capat_plecare ? ` • <em>+${b2.stationare_capat_min} min la capăt</em>` : "";
+          document.getElementById("bus2Eta").innerHTML =
+            `~${b2.eta_min} min <span class="cap-badge ${b2Badge}">${b2.categorie} • ${b2.capacitate_totala} locuri</span>`;
+          document.getElementById("bus2Meta").innerHTML =
+            `Vehicul <strong>#${b2.label || b2.id}</strong> (${b2.model})<br>` +
+            `Ocupare: <strong>~${b2.grad_ocupare_procent}%</strong> • <strong>${b2.status_locuri}</strong><br>` +
+            `Distanță: ${b2.distanta_km} km • Viteză: ${b2.speed_kmh} km/h${b2Capat}`;
+        } else {
+          document.getElementById("bus2Eta").textContent = "--";
+          document.getElementById("bus2Meta").textContent = "Nu există un al doilea autobuz în apropiere pe acest sens.";
+        }
+
+        updateLiveLogPreview();
+        await renderStations(directieSelect.value, statieSelect.value);
+        syncBusesTarget(data.toate_autobuzele_36, statieSelect.value);
+      } catch (err) {
+        dot.className = "dot err";
+        statusText.textContent = "Server Python oprit";
+        document.getElementById("decizieText").textContent = "Pornește serverul local";
+        document.getElementById("motivText").textContent =
+          `Nu mă pot conecta la ${API_BASE} (${err.message}). Rulează: python -m uvicorn 36_bus:app --reload --port 8000`;
+        updateLiveLogPreview();
+      }
+    }
+
+    directieSelect.addEventListener("change", () => {
+      const prevStation = statieSelect.value;
+      populateStationsDropdown(directieSelect.value, prevStation);
+      hasFittedOnce = false;
+      fetchLiveStatus();
+    });
+
+    statieSelect.addEventListener("change", () => {
+      updateLiveLogPreview();
+      hasFittedOnce = false;
+      fetchLiveStatus();
+    });
+
+    ploaieCheck.addEventListener("change", () => {
+      manualPloaieOverride = ploaieCheck.checked;
+      updateLiveLogPreview();
+      fetchLiveStatus();
+    });
+
+    cursuriCheck.addEventListener("change", () => {
+      manualCursuriOverride = cursuriCheck.checked;
+      updateLiveLogPreview();
+      fetchLiveStatus();
+    });
+
+    refreshBtn.addEventListener("click", () => {
+      manualPloaieOverride = null;
+      manualCursuriOverride = null;
+      fetchLiveStatus();
+    });
+
+    populateStationsDropdown("dacia_breazu", "Universitate");
+    renderStations("dacia_breazu", "Universitate");
+    renderLogs();
+    updateLiveLogPreview();
+    fetchLiveStatus();
+    setInterval(fetchLiveStatus, 15000);
+  </script>
+</body>
+</html>
