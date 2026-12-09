@@ -6,7 +6,7 @@
   <meta name="theme-color" id="themeColorMeta" content="#121417" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>36 Iași — Vine și pot urca?</title>
+  <title>CTP Iași Live — Vine și pot urca?</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -82,11 +82,11 @@
     }
 
     body.dark #busMap .leaflet-tile-pane {
-      filter: brightness(0.76) contrast(1.08) saturate(0.85);
+      filter: brightness(0.72) contrast(1.12) saturate(0.8);
     }
 
     .leaflet-control-zoom {
-      margin-top: calc(146px + env(safe-area-inset-top, 0px)) !important;
+      margin-top: calc(150px + env(safe-area-inset-top, 0px)) !important;
       margin-left: 12px !important;
       border: 1px solid var(--line) !important;
       border-radius: 10px !important;
@@ -146,10 +146,7 @@
       flex-shrink: 0;
     }
 
-    .greet-block {
-      min-width: 0;
-    }
-
+    .greet-block { min-width: 0; }
     .greet-title {
       font-size: 0.88rem;
       font-weight: 600;
@@ -157,7 +154,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .greet-sub {
       font-size: 0.72rem;
       color: var(--muted);
@@ -204,7 +200,7 @@
 
     .top-row-2 {
       display: grid;
-      grid-template-columns: 1fr 1.25fr auto;
+      grid-template-columns: 0.72fr 1fr 1.15fr auto;
       gap: 6px;
     }
 
@@ -218,10 +214,11 @@
       background: var(--surface-2);
       border: 1px solid var(--line);
       border-radius: 9px;
-      padding: 8px 9px;
-      font-size: 0.82rem;
+      padding: 8px 8px;
+      font-size: 0.8rem;
       min-height: 36px;
       cursor: pointer;
+      min-width: 0;
     }
 
     .gps-strip {
@@ -237,9 +234,7 @@
       gap: 8px;
     }
 
-    .gps-strip.show {
-      display: flex;
-    }
+    .gps-strip.show { display: flex; }
 
     .gps-strip button {
       background: var(--transit-teal);
@@ -276,14 +271,8 @@
       font-weight: 800;
     }
 
-    .tranzy-bus-pin.second {
-      border-color: #f59e0b;
-    }
-
-    .tranzy-bus-pin.second .num {
-      background: #f59e0b;
-      color: #111827;
-    }
+    .tranzy-bus-pin.second { border-color: #f59e0b; }
+    .tranzy-bus-pin.second .num { background: #f59e0b; color: #111827; }
 
     .tranzy-stop-pill {
       background: #111827;
@@ -349,7 +338,7 @@
     }
 
     .answer-main {
-      font-size: 1.42rem;
+      font-size: 1.4rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.18;
@@ -364,15 +353,8 @@
       flex-shrink: 0;
     }
 
-    .eta-chip.wait {
-      background: var(--warn-soft);
-      color: var(--warn);
-    }
-
-    .eta-chip.bad {
-      background: var(--bad-soft);
-      color: var(--bad);
-    }
+    .eta-chip.wait { background: var(--warn-soft); color: var(--warn); }
+    .eta-chip.bad { background: var(--bad-soft); color: var(--bad); }
 
     .eta-min {
       font-size: 1.35rem;
@@ -406,9 +388,7 @@
       font-size: 0.83rem;
     }
 
-    .arrival-row + .arrival-row {
-      border-top: 1px solid var(--line);
-    }
+    .arrival-row + .arrival-row { border-top: 1px solid var(--line); }
 
     .arrival-left {
       display: flex;
@@ -433,17 +413,13 @@
       border: 1px solid var(--line);
     }
 
-    .arrival-info {
-      min-width: 0;
-    }
-
+    .arrival-info { min-width: 0; }
     .arrival-title {
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .arrival-sub {
       font-size: 0.74rem;
       color: var(--muted);
@@ -501,9 +477,7 @@
       gap: 7px;
     }
 
-    .btn-board:hover {
-      background: var(--transit-teal-dark);
-    }
+    .btn-board:hover { background: var(--transit-teal-dark); }
 
     .count-pill {
       background: rgba(0, 0, 0, 0.14);
@@ -519,9 +493,7 @@
       border-top: 1px solid var(--line);
     }
 
-    .log-panel.open {
-      display: block;
-    }
+    .log-panel.open { display: block; }
 
     .log-panel-head {
       display: flex;
@@ -531,17 +503,9 @@
       margin-bottom: 8px;
     }
 
-    .log-panel-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
+    .log-panel-title { font-size: 0.92rem; font-weight: 700; }
 
-    .menu-box {
-      position: relative;
-      display: inline-flex;
-      gap: 6px;
-    }
-
+    .menu-box { position: relative; display: inline-flex; gap: 6px; }
     .menu-drop {
       display: none;
       position: absolute;
@@ -556,11 +520,7 @@
       flex-direction: column;
       z-index: 20;
     }
-
-    .menu-drop.open {
-      display: flex;
-    }
-
+    .menu-drop.open { display: flex; }
     .menu-drop button {
       background: transparent;
       border: none;
@@ -570,20 +530,10 @@
       border-radius: 7px;
       cursor: pointer;
     }
+    .menu-drop button:hover { background: var(--surface-2); }
+    .menu-drop button.danger { color: var(--bad); }
 
-    .menu-drop button:hover {
-      background: var(--surface-2);
-    }
-
-    .menu-drop button.danger {
-      color: var(--bad);
-    }
-
-    .ctx-small {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
+    .ctx-small { font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; }
 
     .crowd-picks {
       display: grid;
@@ -616,9 +566,7 @@
     }
 
     @media (max-width: 540px) {
-      .log-inputs {
-        grid-template-columns: 1fr;
-      }
+      .log-inputs { grid-template-columns: 1fr; }
     }
 
     .log-inputs select,
@@ -639,11 +587,7 @@
       gap: 8px;
     }
 
-    .toast-msg {
-      font-size: 0.78rem;
-      color: var(--ok);
-      font-weight: 600;
-    }
+    .toast-msg { font-size: 0.78rem; color: var(--ok); font-weight: 600; }
 
     .saved-entries {
       margin-top: 10px;
@@ -665,10 +609,7 @@
       font-size: 0.78rem;
     }
 
-    .saved-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
+    .saved-sub { font-size: 0.72rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -678,10 +619,10 @@
     <div class="top-card">
       <div class="top-row-1">
         <div class="brand-inline">
-          <span class="line-tag">36</span>
+          <span class="line-tag" id="lineBadge">36</span>
           <div class="greet-block">
             <div class="greet-title" id="greetingText">Bună dimineața!</div>
-            <div class="greet-sub" id="dayMeta">Se încarcă datele din Iași...</div>
+            <div class="greet-sub" id="dayMeta">Se încarcă liniile din Iași...</div>
           </div>
         </div>
         <div class="top-tools">
@@ -689,15 +630,13 @@
             <span class="dot" id="statusDot"></span>
             <span id="statusText">Caut...</span>
           </span>
-          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Schimbă tema">Dark</button>
+          <button type="button" class="icon-btn" id="themeToggleBtn">Dark</button>
         </div>
       </div>
 
       <div class="top-row-2">
-        <select id="directieSelect" aria-label="Sensul liniei 36">
-          <option value="dacia_breazu" selected>Dacia → Breazu</option>
-          <option value="breazu_dacia">Breazu → Dacia</option>
-        </select>
+        <select id="linieSelect" aria-label="Linia CTP Iași"></select>
+        <select id="directieSelect" aria-label="Sensul liniei"></select>
         <select id="statieSelect" aria-label="Stația ta"></select>
         <button type="button" id="refreshBtn" title="Actualizează">↻</button>
       </div>
@@ -709,26 +648,26 @@
     </div>
   </div>
 
-  <section class="bottom-sheet" aria-label="Sosiri și stare linia 36">
+  <section class="bottom-sheet" aria-label="Sosiri și stare CTP Iași">
     <div class="sheet-inner">
       <div class="grab-bar"></div>
 
       <div class="answer-block">
         <div class="question-kicker">Vine și pot urca?</div>
         <div class="answer-row">
-          <h1 class="answer-main" id="heroAnswer">Caut autobuzele...</h1>
+          <h1 class="answer-main" id="heroAnswer">Caut vehiculele...</h1>
           <div class="eta-chip" id="etaPill">
             <div class="eta-min" id="ledEta">--</div>
-            <div class="eta-dist" id="ledSub">următorul 36</div>
+            <div class="eta-dist" id="ledSub">următorul</div>
           </div>
         </div>
-        <p class="answer-reason" id="heroReason">Verific unde sunt autobuzele pe traseu.</p>
+        <p class="answer-reason" id="heroReason">Verific unde sunt vehiculele pe traseu.</p>
       </div>
 
       <div class="arrivals-list">
         <div class="arrival-row">
           <div class="arrival-left">
-            <span class="mini-line">36</span>
+            <span class="mini-line" id="miniLine1">36</span>
             <div class="arrival-info">
               <div class="arrival-title" id="crowdSummary">Se estimează locurile...</div>
               <div class="arrival-sub" id="vehicleSummary">Aștept date GPS</div>
@@ -739,7 +678,7 @@
 
         <div class="arrival-row">
           <div class="arrival-left">
-            <span class="mini-line alt">36</span>
+            <span class="mini-line alt" id="miniLine2">36</span>
             <div class="arrival-info">
               <div class="arrival-title" id="nextBusText">Următorul după el</div>
               <div class="arrival-sub" id="nextBusSub">pe același sens</div>
@@ -763,7 +702,7 @@
 
       <div class="log-panel" id="logPanel">
         <div class="log-panel-head">
-          <div class="log-panel-title">Am urcat în 36</div>
+          <div class="log-panel-title" id="logPanelTitle">Am urcat în CTP Iași</div>
           <div class="menu-box">
             <button type="button" class="icon-btn" id="menuToggleBtn">Opțiuni (<span id="logCount">0</span>)</button>
             <div class="menu-drop" id="menuPop">
@@ -785,14 +724,14 @@
         </div>
 
         <div class="log-inputs">
-          <select id="seatsEstSelect" aria-label="Cum e cu locurile">
+          <select id="seatsEstSelect">
             <option value="Multe locuri pe scaune">Multe pe scaune</option>
             <option value="Câteva locuri pe scaune">Câteva pe scaune</option>
             <option value="Fără scaune, loc lejer în picioare">Loc în picioare</option>
             <option value="Puține locuri în picioare" selected>Puține locuri</option>
             <option value="0 locuri / foarte înghesuit">0 locuri / înghesuit</option>
           </select>
-          <input type="number" id="seatsNumInput" min="0" max="120" placeholder="Locuri (opț.)" />
+          <input type="number" id="seatsNumInput" min="0" max="150" placeholder="Locuri (opț.)" />
           <input type="text" id="busNoteInput" placeholder="Nr. parc / notă" />
         </div>
 
@@ -810,53 +749,12 @@
     const ORIGIN = window.location.origin.startsWith("http")
       ? window.location.origin
       : "http://127.0.0.1:8000";
-    const API_BASE = `${ORIGIN}/api/linie36/status`;
-    const ROUTE_API_BASE = `${ORIGIN}/api/linie36/traseu`;
-    const LOG_STORAGE_KEY = "linie36_boarding_logs_v1";
-    const STATION_STORAGE_KEY = "linie36_last_station_v1";
+    const LINES_API = `${ORIGIN}/api/iasi/linii`;
+    const STATUS_API = `${ORIGIN}/api/iasi/status`;
+
+    const LOG_STORAGE_KEY = "ctp_iasi_boarding_logs_v1";
+    const STATE_STORAGE_KEY = "ctp_iasi_selected_state_v1";
     const THEME_STORAGE_KEY = "linie36_theme_v1";
-
-    const COORDS_STATII = {
-      "Rond Dacia": [47.168769, 27.540745],
-      "Columnei": [47.166632, 27.545080],
-      "Bicaz": [47.166691, 27.551989],
-      "Zimbru": [47.166701, 27.556584],
-      "Minerva": [47.163679, 27.563378],
-      "Familial": [47.162381, 27.566124],
-      "Pasaj Alexandru Cel Bun": [47.163125, 27.572862],
-      "Gară": [47.165736, 27.571424],
-      "Piața Unirii": [47.165548, 27.580825],
-      "Piața Independenței": [47.167720, 27.581660],
-      "Universitate": [47.175072, 27.572025],
-      "Triumf": [47.177950, 27.568650],
-      "George Coșbuc": [47.179850, 27.566950],
-      "Piața Mihai Eminescu": [47.181550, 27.565350],
-      "Stadion": [47.185804, 27.562981],
-      "Rond Copou": [47.190952, 27.558539],
-      "Casa Mihail Sadoveanu": [47.195618, 27.554505],
-      "Str. Podgoriilor": [47.197098, 27.551984],
-      "Liceul Agricol": [47.198578, 27.543519],
-      "Seminarul Teologic": [47.200571, 27.538771],
-      "Stațiunea Viticolă": [47.207000, 27.536900],
-      "Breazu": [47.213800, 27.535100],
-    };
-
-    const TRASEE_36 = {
-      dacia_breazu: [
-        "Rond Dacia", "Columnei", "Bicaz", "Zimbru", "Minerva", "Familial",
-        "Pasaj Alexandru Cel Bun", "Gară", "Piața Unirii", "Piața Independenței",
-        "Universitate", "Triumf", "George Coșbuc", "Stadion", "Rond Copou",
-        "Casa Mihail Sadoveanu", "Str. Podgoriilor", "Liceul Agricol",
-        "Seminarul Teologic", "Stațiunea Viticolă", "Breazu"
-      ],
-      breazu_dacia: [
-        "Breazu", "Stațiunea Viticolă", "Seminarul Teologic",
-        "Liceul Agricol", "Str. Podgoriilor", "Casa Mihail Sadoveanu", "Rond Copou",
-        "Stadion", "George Coșbuc", "Triumf", "Universitate",
-        "Piața Mihai Eminescu", "Gară", "Pasaj Alexandru Cel Bun", "Minerva",
-        "Zimbru", "Bicaz", "Columnei", "Rond Dacia"
-      ],
-    };
 
     function escapeHtml(value) {
       return String(value ?? "")
@@ -867,14 +765,23 @@
         .replace(/'/g, "&#39;");
     }
 
+    function getMapTileUrl() {
+      return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
+    }
+
     const themeToggleBtn = document.getElementById("themeToggleBtn");
     const themeColorMeta = document.getElementById("themeColorMeta");
+    let baseTileLayer = null;
+
     function applyTheme(mode) {
       const isDark = mode === "dark";
       document.body.classList.toggle("dark", isDark);
       themeToggleBtn.textContent = isDark ? "Light" : "Dark";
       if (themeColorMeta) {
         themeColorMeta.setAttribute("content", isDark ? "#121417" : "#f2f4f7");
+      }
+      if (baseTileLayer) {
+        baseTileLayer.setUrl(getMapTileUrl());
       }
       try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light"); } catch (_) {}
     }
@@ -883,31 +790,39 @@
       try { return localStorage.getItem(THEME_STORAGE_KEY); } catch (_) { return null; }
     })();
     const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+    const initialIsDark = (savedTheme || (prefersDark ? "dark" : "light")) === "dark";
+    document.body.classList.toggle("dark", initialIsDark);
 
-    themeToggleBtn.addEventListener("click", () => {
-      applyTheme(document.body.classList.contains("dark") ? "light" : "dark");
-    });
-
+    const linieSelect = document.getElementById("linieSelect");
     const directieSelect = document.getElementById("directieSelect");
     const statieSelect = document.getElementById("statieSelect");
     const ploaieCheck = document.getElementById("ploaieCheck");
     const cursuriCheck = document.getElementById("cursuriCheck");
     const refreshBtn = document.getElementById("refreshBtn");
 
+    let allLines = [];
+    let currentLineObj = null;
+    let currentStopsList = [];
     let manualPloaie = null;
     let manualCursuri = null;
     let lastData = null;
     let pickedCrowd = "Aglomerat";
-    let suggestedStationName = null;
-    const routeCache = new Map();
+    let suggestedStopId = null;
+
+    function updateLineBadges(shortName) {
+      const txt = shortName || "CTP";
+      document.getElementById("lineBadge").textContent = txt;
+      document.getElementById("miniLine1").textContent = txt;
+      document.getElementById("miniLine2").textContent = txt;
+      document.getElementById("logPanelTitle").textContent = `Am urcat în ${txt}`;
+    }
 
     function updateGreeting(stationName) {
       const h = new Date().getHours();
-      const nearCopou = ["Universitate", "Triumf", "George Coșbuc", "Stadion", "Rond Copou", "Breazu"].includes(stationName);
+      const low = String(stationName || "").toLowerCase();
       let text = "Salut!";
       if (h < 10) {
-        text = nearCopou ? "Dimineață la Copou?" : "Bună dimineața!";
+        text = (low.includes("copou") || low.includes("universit")) ? "Dimineață la Copou?" : "Bună dimineața!";
       } else if (h < 13) {
         text = "Spor la treabă!";
       } else if (h < 18) {
@@ -918,36 +833,61 @@
       document.getElementById("greetingText").textContent = text;
     }
 
-    function loadSavedStation() {
+    function loadSavedState() {
       try {
-        const raw = localStorage.getItem(STATION_STORAGE_KEY);
+        const raw = localStorage.getItem(STATE_STORAGE_KEY);
         return raw ? JSON.parse(raw) : null;
       } catch (_) {
         return null;
       }
     }
 
-    function saveCurrentStation() {
+    function saveCurrentState() {
       try {
-        localStorage.setItem(STATION_STORAGE_KEY, JSON.stringify({
+        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({
+          route_id: linieSelect.value,
           directie: directieSelect.value,
           statie: statieSelect.value,
         }));
       } catch (_) {}
     }
 
-    function populateStations(directie, preferredStation = null) {
-      const list = TRASEE_36[directie] || TRASEE_36.dacia_breazu;
-      statieSelect.innerHTML = list
-        .map((n, i) => `<option value="${escapeHtml(n)}">${i + 1}. ${escapeHtml(n)}</option>`)
+    function getSelectedStopObj() {
+      const sid = statieSelect.value;
+      return currentStopsList.find((s) => s.id === sid) || currentStopsList[0] || null;
+    }
+
+    function populateDirections(lineObj, preferredDir = null, preferredStop = null) {
+      currentLineObj = lineObj;
+      updateLineBadges(lineObj.short_name);
+      const dirs = lineObj.directions || [];
+      directieSelect.innerHTML = dirs
+        .map((d) => `<option value="${escapeHtml(d.key)}">${escapeHtml(d.label)}</option>`)
         .join("");
 
-      if (preferredStation && list.includes(preferredStation)) {
-        statieSelect.value = preferredStation;
-      } else if (list.includes("Zimbru")) {
-        statieSelect.value = "Zimbru";
+      if (preferredDir && dirs.some((d) => d.key === preferredDir)) {
+        directieSelect.value = preferredDir;
       }
-      updateGreeting(statieSelect.value);
+      populateStops(directieSelect.value, preferredStop);
+    }
+
+    function populateStops(dirKey, preferredStop = null) {
+      if (!currentLineObj) return;
+      const dirObj = (currentLineObj.directions || []).find((d) => d.key === dirKey) || currentLineObj.directions[0];
+      currentStopsList = dirObj ? (dirObj.stops || []) : [];
+
+      statieSelect.innerHTML = currentStopsList
+        .map((s) => `<option value="${escapeHtml(s.id)}">${s.index}. ${escapeHtml(s.nume)}</option>`)
+        .join("");
+
+      if (preferredStop) {
+        const match = currentStopsList.find(
+          (s) => s.id === preferredStop || s.nume.toLowerCase() === String(preferredStop).toLowerCase()
+        );
+        if (match) statieSelect.value = match.id;
+      }
+      const st = getSelectedStopObj();
+      updateGreeting(st ? st.nume : "");
       updateDrawerContext();
     }
 
@@ -964,26 +904,23 @@
     }
 
     function detectNearestStation() {
-      if (!navigator.geolocation) return;
+      if (!navigator.geolocation || !currentStopsList.length) return;
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const { latitude, longitude } = pos.coords;
-          const list = TRASEE_36[directieSelect.value] || TRASEE_36.dacia_breazu;
-          let bestName = null;
+          let bestStop = null;
           let bestDist = Infinity;
-          for (const name of list) {
-            const c = COORDS_STATII[name];
-            if (!c) continue;
-            const d = haversineKm(latitude, longitude, c[0], c[1]);
+          for (const s of currentStopsList) {
+            const d = haversineKm(latitude, longitude, s.lat, s.lon);
             if (d < bestDist) {
               bestDist = d;
-              bestName = name;
+              bestStop = s;
             }
           }
-          if (bestName && bestName !== statieSelect.value && bestDist < 2.5) {
-            suggestedStationName = bestName;
+          if (bestStop && bestStop.id !== statieSelect.value && bestDist < 2.5) {
+            suggestedStopId = bestStop.id;
             document.getElementById("gpsNudgeText").textContent =
-              `Ești lângă ${bestName} (~${Math.round(bestDist * 1000)} m).`;
+              `Ești lângă ${bestStop.nume} (~${Math.round(bestDist * 1000)} m).`;
             document.getElementById("gpsNudge").classList.add("show");
           }
         },
@@ -993,91 +930,61 @@
     }
 
     document.getElementById("applyGpsStationBtn").addEventListener("click", () => {
-      if (!suggestedStationName) return;
-      statieSelect.value = suggestedStationName;
+      if (!suggestedStopId) return;
+      statieSelect.value = suggestedStopId;
       document.getElementById("gpsNudge").classList.remove("show");
-      suggestedStationName = null;
-      saveCurrentStation();
-      updateGreeting(statieSelect.value);
+      suggestedStopId = null;
+      saveCurrentState();
+      const st = getSelectedStopObj();
+      updateGreeting(st ? st.nume : "");
       hasFitted = false;
       fetchStatus();
     });
 
-    const busMap = L.map("busMap", { zoomControl: true }).setView(COORDS_STATII["Zimbru"], 13);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap",
+    const busMap = L.map("busMap", { zoomControl: true }).setView([47.165548, 27.580825], 13);
+    baseTileLayer = L.tileLayer(getMapTileUrl(), {
+      attribution: "Tiles &copy; Esri",
       maxZoom: 19,
     }).addTo(busMap);
 
-    const stationsLayer = L.layerGroup().addTo(busMap);
-    let routePolyline = null;
+    applyTheme(initialIsDark ? "dark" : "light");
+    themeToggleBtn.addEventListener("click", () => {
+      applyTheme(document.body.classList.contains("dark") ? "light" : "dark");
+    });
+
+    const stopPinLayer = L.layerGroup().addTo(busMap);
     const busMarkers = new Map();
     let hasFitted = false;
 
-    async function getRouteData(directie) {
-      if (routeCache.has(directie)) return routeCache.get(directie);
-      try {
-        const res = await fetch(`${ROUTE_API_BASE}?directie=${encodeURIComponent(directie)}`);
-        if (res.ok) {
-          const json = await res.json();
-          if (json.ok && Array.isArray(json.puncte) && json.puncte.length >= 2) {
-            routeCache.set(directie, json);
-            return json;
-          }
-        }
-      } catch (_) {}
-      const list = TRASEE_36[directie] || TRASEE_36.dacia_breazu;
-      return {
-        puncte: list.map((n) => COORDS_STATII[n]).filter(Boolean),
-        statii_aliniate: list.map((n, i) => ({
-          index: i + 1,
-          nume: n,
-          lat: COORDS_STATII[n][0],
-          lon: COORDS_STATII[n][1],
-        })),
-      };
+    function drawSelectedStopPin() {
+      stopPinLayer.clearLayers();
+      const st = getSelectedStopObj();
+      if (!st) return;
+      const ll = [st.lat, st.lon];
+      L.circleMarker(ll, {
+        radius: 6.5,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: "#111827",
+        fillOpacity: 0.95,
+      })
+        .bindPopup(`<strong>${escapeHtml(st.nume)}</strong>`)
+        .addTo(stopPinLayer);
+
+      L.marker(ll, {
+        interactive: false,
+        icon: L.divIcon({
+          className: "",
+          html: `<div class="tranzy-stop-pill">${escapeHtml(st.nume)}</div>`,
+          iconSize: [0, 0],
+        }),
+      }).addTo(stopPinLayer);
     }
 
-    async function drawRoute(directie, selectedName) {
-      stationsLayer.clearLayers();
-      const bundle = await getRouteData(directie);
-      if (routePolyline) busMap.removeLayer(routePolyline);
-      routePolyline = L.polyline(bundle.puncte, {
-        color: "#00a88f",
-        weight: 4.5,
-        opacity: 0.85,
-      }).addTo(stationsLayer);
-
-      (bundle.statii_aliniate || []).forEach((st) => {
-        const isSel = st.nume === selectedName;
-        const ll = [st.lat, st.lon];
-        L.circleMarker(ll, {
-          radius: isSel ? 7 : 4,
-          color: "#ffffff",
-          weight: 1.5,
-          fillColor: isSel ? "#111827" : "#00a88f",
-          fillOpacity: 0.95,
-        })
-          .bindPopup(`<strong>${escapeHtml(st.index)}. ${escapeHtml(st.nume)}</strong>`)
-          .addTo(stationsLayer);
-
-        if (isSel) {
-          L.marker(ll, {
-            interactive: false,
-            icon: L.divIcon({
-              className: "",
-              html: `<div class="tranzy-stop-pill">${escapeHtml(st.nume)}</div>`,
-              iconSize: [0, 0],
-            }),
-          }).addTo(stationsLayer);
-        }
-      });
-    }
-
-    function syncBuses(buses, selectedName) {
+    function syncBuses(buses, lineShort) {
       const seen = new Set();
-      const stCoord = COORDS_STATII[selectedName] || COORDS_STATII["Zimbru"];
-      const bounds = [stCoord];
+      const stObj = getSelectedStopObj();
+      const bounds = stObj ? [[stObj.lat, stObj.lon]] : [];
 
       (buses || []).forEach((b, idx) => {
         if (typeof b.lat !== "number" || typeof b.lon !== "number") return;
@@ -1088,21 +995,16 @@
 
         const isFirst = idx === 0;
         const label = escapeHtml(b.label || id);
-        const etaText = typeof b.eta_min === "number" ? `${escapeHtml(b.eta_min)}m` : "pe traseu";
-        const dirText = b.directie === "breazu_dacia"
-          ? "Breazu → Dacia"
-          : b.directie === "dacia_breazu"
-            ? "Dacia → Breazu"
-            : "";
+        const etaText = typeof b.eta_min === "number" ? `${escapeHtml(b.eta_min)}m` : "live";
 
         const icon = L.divIcon({
           className: "",
-          html: `<div class="tranzy-bus-pin ${isFirst ? "" : "second"}"><span class="num">36</span><span>#${label} · ${etaText}</span></div>`,
+          html: `<div class="tranzy-bus-pin ${isFirst ? "" : "second"}"><span class="num">${escapeHtml(lineShort)}</span><span>#${label} · ${etaText}</span></div>`,
           iconSize: [0, 0],
         });
 
         const pop =
-          `<strong>36 (#${label})</strong>${dirText ? ` · ${escapeHtml(dirText)}` : ""}<br>` +
+          `<strong>Linia ${escapeHtml(lineShort)} (#${label})</strong><br>` +
           `${escapeHtml(b.model || "")}<br>` +
           `${escapeHtml(humanCrowdLabel(b.grad_ocupare_procent, b))}` +
           (typeof b.eta_min === "number" ? `<br>Ajunge în ~${escapeHtml(b.eta_min)} min (${escapeHtml(b.distanta_km ?? "")} km)` : "");
@@ -1158,40 +1060,35 @@
       return `Ai loc să urci${desc}`;
     }
 
-    function craftNaturalReason(data, stName) {
+    function craftNaturalReason(data) {
       const b1 = data.primul_autobuz;
       const b2 = data.al_doilea_autobuz;
-      const h = new Date().getHours();
-      const nearStudents = Boolean(data.cursuri) && !data.este_weekend &&
-        ["Universitate", "Triumf", "George Coșbuc", "Rond Copou"].includes(stName) &&
-        ((h >= 7 && h <= 9) || (h >= 12 && h <= 14) || (h >= 16 && h <= 18));
+      const lineShort = data.linie || "";
+      const stName = data.statie || "";
 
       if (!b1) {
-        return `Acum nu vine niciun 36 spre tine la ${stName}.`;
+        return `Acum nu vine niciun ${lineShort} spre tine la ${stName}.`;
       }
 
       const busIntro = b1.categorie === "MIC" ? `Vine unul mic (#${b1.label})` : `Vine #${b1.label}`;
-      const studentNote = nearStudents ? " și e ora la care se aglomerează la Universitate." : "";
 
       if (data.decizie && data.decizie.includes("ASTEAPTA") && b2) {
-        return `${busIntro} în ~${b1.eta_min} min, dar e cam înghesuit. Următorul (#${b2.label}) e la ~${b2.eta_min} min${studentNote || " — mai bine îl aștepți."}`;
+        return `${busIntro} în ~${b1.eta_min} min, dar e cam înghesuit. Următorul (#${b2.label}) e la ~${b2.eta_min} min — mai bine îl aștepți.`;
       }
 
       if (b1.categorie === "MIC" && b1.grad_ocupare_procent >= 65) {
-        return `${busIntro} (capacitate mai mică) în ~${b1.eta_min} min — s-ar putea să fie strâns.${studentNote}`;
+        return `${busIntro} (capacitate mai mică) în ~${b1.eta_min} min — s-ar putea să fie strâns.`;
       }
 
-      if (studentNote) {
-        return `${busIntro} în ~${b1.eta_min} min${studentNote}`;
-      }
-
-      return `Ajunge în ~${b1.eta_min} min${b1.in_capat_plecare ? " (acum stă la capăt)" : ""} · ${b1.model || "36"}.`;
+      return `Ajunge în ~${b1.eta_min} min${b1.in_capat_plecare ? " (acum stă la capăt)" : ""} · ${b1.model || lineShort}.`;
     }
 
     async function fetchStatus() {
+      if (!linieSelect.value) return;
       const params = new URLSearchParams({
-        statie: statieSelect.value,
+        route_id: linieSelect.value,
         directie: directieSelect.value,
+        statie: statieSelect.value,
       });
       if (manualPloaie !== null) params.set("ploaie", manualPloaie);
       if (manualCursuri !== null) params.set("cursuri", manualCursuri);
@@ -1200,12 +1097,13 @@
       const statusText = document.getElementById("statusText");
 
       try {
-        const res = await fetch(`${API_BASE}?${params.toString()}`);
+        const res = await fetch(`${STATUS_API}?${params.toString()}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "Eroare");
 
         lastData = data;
+        updateLineBadges(data.linie);
         ploaieCheck.checked = Boolean(data.ploaie);
         cursuriCheck.checked = Boolean(data.cursuri);
 
@@ -1215,12 +1113,7 @@
         document.getElementById("dayMeta").textContent = `${data.data_locala} · ${stareZi}`;
 
         dot.className = "dot live";
-        const allBuses = Array.isArray(data.toate_autobuzele_traseu) && data.toate_autobuzele_traseu.length
-          ? data.toate_autobuzele_traseu
-          : Array.isArray(data.autobuze_linia36) && data.autobuze_linia36.length
-            ? data.autobuze_linia36
-            : (data.toate_autobuzele_36 || []);
-
+        const allBuses = data.toate_autobuzele_traseu || [];
         statusText.textContent = `${allBuses.length} pe traseu`;
         document.getElementById("lastUpdate").textContent = data.ora_locala ? data.ora_locala.slice(0, 5) : "--:--";
 
@@ -1243,13 +1136,13 @@
           answerEl.textContent = "Vine și poți urca";
         }
 
-        document.getElementById("heroReason").textContent = craftNaturalReason(data, statieSelect.value);
+        document.getElementById("heroReason").textContent = craftNaturalReason(data);
         document.getElementById("ledEta").textContent = b1 ? `${b1.eta_min} min` : "--";
-        document.getElementById("ledSub").textContent = b1 ? `#${b1.label || b1.id}` : "fără 36";
+        document.getElementById("ledSub").textContent = b1 ? `#${b1.label || b1.id}` : `fără ${data.linie}`;
 
         document.getElementById("crowdSummary").textContent = b1
           ? humanCrowdLabel(data.scor_aglomeratie, b1)
-          : "Niciun 36 spre stație";
+          : `Niciun ${data.linie} spre stație`;
         document.getElementById("vehicleSummary").textContent = b1
           ? `#${b1.label || b1.id} · ${b1.capacitate_totala} locuri (${b1.locuri_scaune} scaune)`
           : "pe sensul ales";
@@ -1261,13 +1154,13 @@
           document.getElementById("nextBusEta").textContent = `${b2.eta_min} min`;
         } else {
           document.getElementById("nextBusText").textContent = "Nu mai e al doilea pe sens";
-          document.getElementById("nextBusSub").textContent = "toate busurile sunt pe hartă";
+          document.getElementById("nextBusSub").textContent = "toate vehiculele sunt pe hartă";
           document.getElementById("nextBusEta").textContent = "--";
         }
 
         updateDrawerContext();
-        await drawRoute(directieSelect.value, statieSelect.value);
-        syncBuses(allBuses, statieSelect.value);
+        drawSelectedStopPin();
+        syncBuses(allBuses, data.linie);
       } catch (_) {
         dot.className = "dot err";
         statusText.textContent = "Oprit";
@@ -1302,6 +1195,7 @@
       const now = new Date();
       const pad = (n) => String(n).padStart(2, "0");
       const b1 = lastData && lastData.primul_autobuz ? lastData.primul_autobuz : null;
+      const st = getSelectedStopObj();
       return {
         data: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
         ora: `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
@@ -1311,12 +1205,11 @@
         cursuri: lastData && typeof lastData.cursuri === "boolean" ? lastData.cursuri : cursuriCheck.checked,
         este_vacanta: lastData ? Boolean(lastData.este_vacanta) : false,
         nume_vacanta: lastData ? (lastData.nume_vacanta || null) : null,
+        linie: currentLineObj ? currentLineObj.short_name : "",
         directie: directieSelect.value,
-        sens_label: directieSelect.value === "dacia_breazu" ? "Dacia -> Breazu" : "Breazu -> Dacia",
-        statie: statieSelect.value,
+        sens_label: directieSelect.options[directieSelect.selectedIndex]?.text || "",
+        statie: st ? st.nume : "",
         bus_apropiat_label: b1 ? String(b1.label || b1.id || "") : "",
-        bus_apropiat_categorie: b1 ? (b1.categorie || "") : "",
-        bus_apropiat_capacitate: b1 ? (b1.capacitate_totala || null) : null,
         estimare_model_procent: lastData ? lastData.scor_aglomeratie : null,
       };
     }
@@ -1327,7 +1220,7 @@
       const curs = c.este_vacanta ? "vacanță" : c.este_weekend ? "weekend" : c.cursuri ? "cursuri" : "fără cursuri";
       const bus = c.bus_apropiat_label ? ` · #${c.bus_apropiat_label}` : "";
       document.getElementById("drawerCtx").textContent =
-        `${c.data} ${c.ora.slice(0, 5)} · ${c.statie} · ${meteo} · ${curs}${bus}`;
+        `${c.data} ${c.ora.slice(0, 5)} · Linia ${c.linie} · ${c.statie} · ${meteo} · ${curs}${bus}`;
     }
 
     document.querySelectorAll(".pick-btn").forEach((btn) => {
@@ -1368,6 +1261,7 @@
         .reverse()
         .map((r) => {
           const safeId = escapeHtml(r.id);
+          const safeLinie = escapeHtml(r.linie || "");
           const safeOra = escapeHtml(String(r.ora || "").slice(0, 5));
           const safeStatie = escapeHtml(r.statie);
           const safeLabel = escapeHtml(r.aglomerat_label);
@@ -1385,7 +1279,7 @@
           return `
             <div class="saved-item">
               <div>
-                <strong>${safeOra}</strong> · ${safeStatie} — <strong>${safeLabel}</strong>
+                <strong>[${safeLinie}] ${safeOra}</strong> · ${safeStatie} — <strong>${safeLabel}</strong>
                 <div class="saved-sub">${safeSeats}${numTxt}${extra ? ` · ${extra}` : ""}</div>
               </div>
               <button type="button" class="icon-btn" data-del-id="${safeId}">✕</button>
@@ -1442,7 +1336,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `36_iasi_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `ctp_iasi_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -1451,7 +1345,7 @@
       const logs = readLogs();
       if (!logs.length) return;
       const cols = [
-        "data", "ora", "zi_saptamana", "statie", "sens_label",
+        "data", "ora", "zi_saptamana", "linie", "statie", "sens_label",
         "ploaie", "cursuri", "este_weekend", "este_vacanta",
         "aglomerat", "aglomerat_label", "locuri_estimare", "locuri_libere_num",
         "bus_nr", "estimare_model_procent", "nota"
@@ -1462,7 +1356,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `36_iasi_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `ctp_iasi_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -1477,16 +1371,27 @@
       menuPop.classList.remove("open");
     });
 
-    directieSelect.addEventListener("change", () => {
-      populateStations(directieSelect.value, statieSelect.value);
-      saveCurrentStation();
+    linieSelect.addEventListener("change", () => {
+      const found = allLines.find((l) => l.route_id === linieSelect.value);
+      if (found) populateDirections(found);
+      saveCurrentState();
       hasFitted = false;
+      detectNearestStation();
+      fetchStatus();
+    });
+
+    directieSelect.addEventListener("change", () => {
+      populateStops(directieSelect.value, statieSelect.value);
+      saveCurrentState();
+      hasFitted = false;
+      detectNearestStation();
       fetchStatus();
     });
 
     statieSelect.addEventListener("change", () => {
-      saveCurrentStation();
-      updateGreeting(statieSelect.value);
+      saveCurrentState();
+      const st = getSelectedStopObj();
+      updateGreeting(st ? st.nume : "");
       updateDrawerContext();
       hasFitted = false;
       fetchStatus();
@@ -1510,16 +1415,38 @@
       fetchStatus();
     });
 
-    const savedSt = loadSavedStation();
-    const initDir = savedSt && TRASEE_36[savedSt.directie] ? savedSt.directie : "dacia_breazu";
-    directieSelect.value = initDir;
-    populateStations(initDir, savedSt ? savedSt.statie : "Zimbru");
-    drawRoute(initDir, statieSelect.value);
-    paintLogs();
-    updateDrawerContext();
-    detectNearestStation();
-    fetchStatus();
-    setInterval(fetchStatus, 15000);
+    async function bootstrapApp() {
+      paintLogs();
+      try {
+        const res = await fetch(LINES_API);
+        const json = await res.json();
+        if (!json.ok || !Array.isArray(json.linii) || !json.linii.length) {
+          throw new Error(json.error || "Nu am putut încărca liniile.");
+        }
+        allLines = json.linii;
+        linieSelect.innerHTML = allLines
+          .map((l) => `<option value="${escapeHtml(l.route_id)}">${escapeHtml(l.short_name)}</option>`)
+          .join("");
+
+        const saved = loadSavedState();
+        let initialLine = saved ? allLines.find((l) => l.route_id === saved.route_id) : null;
+        if (!initialLine) {
+          initialLine = allLines.find((l) => l.short_name === "36") || allLines[0];
+        }
+        linieSelect.value = initialLine.route_id;
+        populateDirections(initialLine, saved?.directie || null, saved?.statie || "Zimbru");
+        detectNearestStation();
+        await fetchStatus();
+        setInterval(fetchStatus, 15000);
+      } catch (err) {
+        document.getElementById("statusDot").className = "dot err";
+        document.getElementById("statusText").textContent = "Eroare";
+        document.getElementById("heroAnswer").textContent = "Nu s-au putut încărca liniile";
+        document.getElementById("heroReason").textContent = String(err.message || err);
+      }
+    }
+
+    bootstrapApp();
   </script>
 </body>
 </html>
