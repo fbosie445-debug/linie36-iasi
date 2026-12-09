@@ -28,17 +28,17 @@ ALLOWED_CROWD_CODES = {
         "aglomerat": False,
     },
     "scaune_ocupate": {
-        "label": "Toate scaunele ocupate, loc în picioare",
+        "label": "Toate scaunele ocupate",
         "score": 52,
         "aglomerat": False,
     },
     "in_picioare_spatiu": {
-        "label": "În picioare, cu spațiu între oameni",
+        "label": "În picioare, cu spațiu",
         "score": 72,
         "aglomerat": True,
     },
     "inghesuit": {
-        "label": "Înghesuit, nu mă pot mișca",
+        "label": "Foarte aglomerat",
         "score": 93,
         "aglomerat": True,
     },
@@ -149,7 +149,7 @@ def build_lines_index() -> Dict[str, Any]:
         if not rid:
             continue
         short_name = str(r.get("route_short_name") or rid).strip()
-        route_type = r.get("route_type")  # 0 = tramvai, 3 = autobuz
+        route_type = r.get("route_type")
         r_trips = trips_by_route.get(rid, [])
         if not r_trips:
             continue
@@ -307,13 +307,13 @@ def classify_vehicle(v: Dict[str, Any], route_type: Any) -> Dict[str, Any]:
 
     if label.startswith(("1", "2")) and len(label) == 3:
         return {
-            "model": "Autobuz scurt / midibuz",
+            "model": "Autobuz scurt",
             "categorie": "MIC",
             "capacitate_totala": 55,
             "locuri_scaune": 18,
         }
     return {
-        "model": "Autobuz CTP Iași (12m)",
+        "model": "Autobuz CTP Iași",
         "categorie": "STANDARD",
         "capacitate_totala": 90,
         "locuri_scaune": 28,
@@ -385,22 +385,36 @@ def aggregate_live_reports(linie: str, bus_nr: str, logs: List[Dict[str, Any]]) 
 
     med_score = int(round(statistics.median(weighted)))
     if med_score >= 82:
-        label = "Înghesuit, fără spațiu de mișcare"
+        label = "Foarte aglomerat"
     elif med_score >= 62:
-        label = "În picioare, cu spațiu între oameni"
+        label = "În picioare, cu spațiu"
     elif med_score >= 42:
-        label = "Toate scaunele ocupate, loc în picioare"
+        label = "Toate scaunele ocupate"
     else:
         label = "Locuri libere pe scaune"
 
-    age_min = max(1, int(round((now_ts - last_ts) / 60))) if last_ts else 1
     return {
         "score": med_score,
         "status": label,
         "raportari_independente": len(by_device),
-        "age_min": age_min,
-        "sursa": f"Bazat pe {len(by_device)} rapoarte (acum {age_min} min)",
+        "sursa": f"Din {len(by_device)} rapoarte recente",
     }
+
+
+def count_recent_reports(linie: str, bus_nr: str, logs: List[Dict[str, Any]]) -> int:
+    now_ts = time.time()
+    devs = set()
+    for item in logs:
+        if item.get("eveniment") == "coborare":
+            continue
+        if str(item.get("linie") or "") != str(linie):
+            continue
+        if bus_nr and item.get("bus_nr") and str(item.get("bus_nr")) != str(bus_nr):
+            continue
+        ts = parse_iso_ts(item.get("primit_la"))
+        if ts is not None and (now_ts - ts) <= 1200:
+            devs.add(str(item.get("device_id") or item.get("id") or ""))
+    return len(devs)
 
 
 def estimate_occupancy(
@@ -437,13 +451,13 @@ def estimate_occupancy(
     score = int(round(max(10, min(97, base + mid_factor * 16))))
 
     if score >= 82:
-        status = "înghesuit, fără spațiu de mișcare"
+        status = "Foarte aglomerat"
     elif score >= 62:
-        status = "în picioare, cu spațiu între oameni"
+        status = "În picioare, cu spațiu"
     elif score >= 42:
-        status = "toate scaunele ocupate, loc în picioare"
+        status = "Toate scaunele ocupate"
     else:
-        status = "locuri libere pe scaune"
+        status = "Locuri libere pe scaune"
 
     return score, status
 
@@ -516,7 +530,7 @@ def evaluate_vehicle_proximity(
             best_dist_m = dist_m
             best_label = str(v.get("label") or v.get("id") or requested_bus_nr)
 
-    verified = best_dist_m is not None and best_dist_m <= 100
+    verified = best_dist_m is not None and best_dist_m <= 120
     final_bus = requested_bus_nr or (best_label if verified else "")
     return {
         "gps_verificat": verified,
@@ -625,16 +639,16 @@ def api_status(
             occ_pct, status_locuri = estimate_occupancy(
                 now_dt, final_ploaie, final_cursuri, prog, meta["categorie"]
             )
-            sursa_estimare = "Estimare din orar, vreme și capacitate"
-            raportari_live = 0
 
             bus_label = str(v.get("label") or v.get("id") or "")
+            recent_cnt = count_recent_reports(line_data["short_name"], bus_label, collected_logs)
+            sursa_estimare = f"Estimare · {recent_cnt} rapoarte recente"
+
             live_agg = aggregate_live_reports(line_data["short_name"], bus_label, collected_logs)
             if live_agg:
                 occ_pct = live_agg["score"]
                 status_locuri = live_agg["status"]
                 sursa_estimare = live_agg["sursa"]
-                raportari_live = live_agg["raportari_independente"]
 
             in_capat = v_stop_idx == 0 and snap_dist < 0.15
             bus_obj = {
@@ -648,7 +662,7 @@ def api_status(
                 "grad_ocupare_procent": occ_pct,
                 "status_locuri": status_locuri,
                 "sursa_estimare": sursa_estimare,
-                "raportari_live": raportari_live,
+                "raportari_live": recent_cnt,
                 "in_capat_plecare": in_capat,
                 "a_trecut_de_statie": has_passed_target,
                 **meta,
@@ -674,22 +688,27 @@ def api_status(
             else:
                 decizie = "URCA"
 
+        context_note = ""
+        if final_cursuri and not este_vacanta and now_dt.weekday() < 5:
+            context_note = "Zi de cursuri, e posibil să fie aglomerat"
+        elif final_ploaie:
+            context_note = "Pe ploaie se umplu mai repede"
+
         return {
             "ok": True,
             "linie": line_data["short_name"],
+            "route_type": line_data.get("route_type"),
             "route_id": str(route_id),
             "directie": dir_info["key"],
             "statie": target_stop["nume"],
-            "data_locala": now_dt.strftime("%Y-%m-%d"),
             "ora_locala": now_dt.strftime("%H:%M:%S"),
             "este_weekend": now_dt.weekday() >= 5,
             "este_vacanta": este_vacanta,
-            "nume_vacanta": nume_vacanta,
             "cursuri": final_cursuri,
             "ploaie": final_ploaie,
+            "context_note": context_note,
             "decizie": decizie,
             "scor_aglomeratie": scor,
-            "sursa_estimare": b1["sursa_estimare"] if b1 else "Estimare din orar și context",
             "primul_autobuz": b1,
             "al_doilea_autobuz": b2,
             "toate_autobuzele_traseu": on_direction_all,
@@ -711,10 +730,10 @@ def post_urcare(request: Request, payload: Dict[str, Any] = Body(...)):
     prezenta = "in_vehicul" if payload.get("prezenta") == "in_vehicul" else "din_statie"
 
     if not linie or obs_code not in ALLOWED_CROWD_CODES:
-        raise HTTPException(status_code=400, detail="Date incomplete sau nivel de aglomerare invalid.")
+        raise HTTPException(status_code=400, detail="Alege unul dintre niveluri.")
 
     if eveniment == "urcare" and obs_code == "coborat":
-        raise HTTPException(status_code=400, detail="Selectează unul dintre cele 4 niveluri.")
+        raise HTTPException(status_code=400, detail="Alege unul dintre niveluri.")
 
     logs = load_collected_logs()
     entry_id = str(payload.get("id") or f"{int(time.time() * 1000)}")[:64]
@@ -738,10 +757,10 @@ def post_urcare(request: Request, payload: Dict[str, Any] = Body(...)):
                 if prev_ts is not None and (now_ts - prev_ts) < 420:
                     raise HTTPException(
                         status_code=429,
-                        detail="Ai trimis deja un raport recent pe această linie. Poți trimite din nou peste câteva minute.",
+                        detail="Ai trimis deja un raport recent pe această linie.",
                     )
         if daily_count >= 30:
-            raise HTTPException(status_code=429, detail="Ai atins limita zilnică de raportări.")
+            raise HTTPException(status_code=429, detail="Ai atins limita zilnică.")
 
     raw_lat = payload.get("user_lat")
     raw_lon = payload.get("user_lon")
@@ -811,10 +830,21 @@ def post_urcare(request: Request, payload: Dict[str, Any] = Body(...)):
         "ok": True,
         "id": entry["id"],
         "gps_verificat": entry["gps_verificat"],
-        "distanta_vehicul_m": entry["distanta_vehicul_m"],
         "bus_nr": entry["bus_nr"],
         "total": len(logs),
     }
+
+
+@app.delete("/api/iasi/urcari/{entry_id}")
+def delete_urcare(entry_id: str, device_id: str = Query("")):
+    logs = load_collected_logs()
+    new_logs = [
+        item for item in logs
+        if not (str(item.get("id")) == str(entry_id) and (not device_id or str(item.get("device_id")) == device_id))
+    ]
+    if len(new_logs) != len(logs):
+        save_collected_logs(new_logs)
+    return {"ok": True}
 
 
 @app.get("/api/iasi/urcari")
