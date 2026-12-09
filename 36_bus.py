@@ -3,13 +3,14 @@ import io
 import json
 import math
 import os
+import statistics
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo
 
 import requests
-from fastapi import Body, FastAPI, Header, HTTPException, Query
+from fastapi import Body, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 
@@ -17,9 +18,16 @@ TZ = ZoneInfo("Europe/Bucharest")
 TRANZY_BASE = "https://api.tranzy.ai/v1/opendata"
 AGENCY_ID = "1"  # CTP Iași
 
-# Parolele se iau DOAR din Terminal / variabile de mediu, nu sunt scrise în cod
-ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "").strip()
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "Florinbos2.")
 LOGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "urcari_colectate.json")
+
+ALLOWED_CROWD_CODES = {
+    "scaune_libere": {"label": "Locuri libere pe scaune", "score": 25, "aglomerat": False},
+    "scaune_ocupate": {"label": "Toate scaunele ocupate, loc în picioare", "score": 52, "aglomerat": False},
+    "in_picioare_spatiu": {"label": "În picioare, cu spațiu între oameni", "score": 72, "aglomerat": True},
+    "inghesuit": {"label": "Înghesuit, nu mă pot mișca", "score": 93, "aglomerat": True},
+    "coborat": {"label": "Am coborât", "score": None, "aglomerat": False},
+}
 
 app = FastAPI(title="CTP Iași Live API")
 app.add_middleware(
@@ -30,6 +38,7 @@ app.add_middleware(
 )
 
 _CACHE: Dict[str, Tuple[float, Any]] = {}
+_IP_BUCKETS: Dict[str, List[float]] = {}
 
 
 def get_api_key() -> str:
@@ -65,6 +74,18 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     dl = math.radians(lon2 - lon1)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
     return r * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+def parse_iso_ts(ts_str: Optional[str]) -> Optional[float]:
+    if not ts_str:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(ts_str))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=TZ)
+        return dt.timestamp()
+    except Exception:
+        return None
 
 
 def build_lines_index() -> Dict[str, Any]:
@@ -273,6 +294,73 @@ def classify_vehicle(v: Dict[str, Any], route_type: Any) -> Dict[str, Any]:
     }
 
 
+def load_collected_logs() -> List[Dict[str, Any]]:
+    if not os.path.exists(LOGS_FILE):
+        return []
+    try:
+        with open(LOGS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def save_collected_logs(items: List[Dict[str, Any]]) -> None:
+    with open(LOGS_FILE, "w", encoding="utf-8") as f:
+        json.dump(items, f, ensure_ascii=False, indent=2)
+
+
+def aggregate_live_reports(linie: str, bus_nr: str, logs: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Calculează mediana robustă din raportările din ultimele 25 min, doar dacă sunt min. 2 surse independente."""
+    now_ts = time.time()
+    recent: List[Dict[str, Any]] = []
+    seen_devices = set()
+
+    for item in reversed(logs):
+        if item.get("eveniment") == "coborare":
+            continue
+        if str(item.get("linie") or "") != str(linie):
+            continue
+        if bus_nr and item.get("bus_nr") and str(item.get("bus_nr")) != str(bus_nr):
+            continue
+
+        ts = parse_iso_ts(item.get("primit_la"))
+        if ts is None or (now_ts - ts) > 1500:  # 25 minute
+            continue
+
+        dev = str(item.get("device_id") or item.get("id") or "")
+        if dev in seen_devices:
+            continue
+        seen_devices.add(dev)
+
+        code = str(item.get("aglomerat_code") or "")
+        meta = ALLOWED_CROWD_CODES.get(code)
+        if not meta or meta["score"] is None:
+            continue
+
+        weight = 2 if item.get("gps_verificat") else 1
+        recent.extend([meta["score"]] * weight)
+
+    if len(seen_devices) < 2 or not recent:
+        return None
+
+    med_score = int(round(statistics.median(recent)))
+    if med_score >= 82:
+        label = "Înghesuit (raportat live)"
+    elif med_score >= 62:
+        label = "În picioare, spațiu moderat (raportat live)"
+    elif med_score >= 42:
+        label = "Scaune ocupate, loc în picioare (raportat live)"
+    else:
+        label = "Locuri libere pe scaune (raportat live)"
+
+    return {
+        "score": med_score,
+        "status": label,
+        "raportari_independente": len(seen_devices),
+    }
+
+
 def estimate_occupancy(
     now_dt: datetime,
     ploaie: bool,
@@ -328,31 +416,76 @@ def is_university_session(d: date) -> Tuple[bool, bool, Optional[str]]:
     return True, False, None
 
 
-def load_collected_logs() -> List[Dict[str, Any]]:
-    if not os.path.exists(LOGS_FILE):
-        return []
-    try:
-        with open(LOGS_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            return data if isinstance(data, list) else []
-    except Exception:
-        return []
-
-
-def save_collected_logs(items: List[Dict[str, Any]]) -> None:
-    with open(LOGS_FILE, "w", encoding="utf-8") as f:
-        json.dump(items, f, ensure_ascii=False, indent=2)
-
-
 def verify_admin(token: Optional[str], auth_header: Optional[str]) -> None:
-    if not ADMIN_TOKEN:
-        raise HTTPException(status_code=503, detail="ADMIN_TOKEN nu este configurat pe server.")
     bearer = ""
     if auth_header and auth_header.lower().startswith("bearer "):
         bearer = auth_header[7:].strip()
     provided = (token or bearer).strip()
-    if provided != ADMIN_TOKEN:
+    if not ADMIN_TOKEN or provided != ADMIN_TOKEN:
         raise HTTPException(status_code=401, detail="Acces permis doar administratorului.")
+
+
+def check_ip_rate_limit(client_ip: str) -> None:
+    now = time.time()
+    window = _IP_BUCKETS.get(client_ip, [])
+    window = [t for t in window if now - t < 600]  # 10 minute
+    if len(window) >= 12:
+        raise HTTPException(status_code=429, detail="Prea multe cereri de pe această conexiune.")
+    window.append(now)
+    _IP_BUCKETS[client_ip] = window
+
+
+def evaluate_vehicle_proximity(
+    route_id: str,
+    user_lat: Optional[float],
+    user_lon: Optional[float],
+    requested_bus_nr: str,
+) -> Dict[str, Any]:
+    """
+    Compară poziția telefonului cu vehiculele active ale liniei din Tranzy.
+    Nu returnează și nu salvează coordonatele brute ale utilizatorului.
+    """
+    if user_lat is None or user_lon is None:
+        return {
+            "gps_verificat": False,
+            "distanta_vehicul_m": None,
+            "detected_bus_nr": requested_bus_nr,
+            "pondere": 0.25,
+        }
+
+    try:
+        vehicles_raw = tranzy_get("vehicles", ttl=10)
+    except Exception:
+        return {
+            "gps_verificat": False,
+            "distanta_vehicul_m": None,
+            "detected_bus_nr": requested_bus_nr,
+            "pondere": 0.35,
+        }
+
+    best_dist_m: Optional[int] = None
+    best_label = requested_bus_nr
+
+    for v in vehicles_raw:
+        if str(v.get("route_id") or "") != str(route_id):
+            continue
+        v_lat = v.get("latitude")
+        v_lon = v.get("longitude")
+        if v_lat is None or v_lon is None:
+            continue
+        dist_m = int(round(haversine_km(float(user_lat), float(user_lon), float(v_lat), float(v_lon)) * 1000))
+        if best_dist_m is None or dist_m < best_dist_m:
+            best_dist_m = dist_m
+            best_label = str(v.get("label") or v.get("id") or requested_bus_nr)
+
+    # Prag tolerant urban (100 m) pentru clădiri și tramvaie
+    verified = best_dist_m is not None and best_dist_m <= 100
+    return {
+        "gps_verificat": verified,
+        "distanta_vehicul_m": best_dist_m,
+        "detected_bus_nr": best_label if verified else requested_bus_nr,
+        "pondere": 1.0 if verified else 0.25,
+    }
 
 
 @app.get("/")
@@ -400,6 +533,7 @@ def api_status(
         final_ploaie = False if ploaie is None else bool(ploaie)
 
         vehicles_raw = tranzy_get("vehicles", ttl=10)
+        collected_logs = load_collected_logs()
 
         dir_vehicles: List[Dict[str, Any]] = []
         for v in vehicles_raw:
@@ -440,10 +574,16 @@ def api_status(
                 now_dt, final_ploaie, final_cursuri, prog, meta["categorie"]
             )
 
+            bus_label = str(v.get("label") or v.get("id") or "")
+            live_agg = aggregate_live_reports(line_data["short_name"], bus_label, collected_logs)
+            if live_agg:
+                occ_pct = live_agg["score"]
+                status_locuri = live_agg["status"]
+
             in_capat = v_stop_idx == 0 and snap_dist < 0.15
             bus_obj = {
                 "id": str(v.get("id") or v.get("label") or ""),
-                "label": str(v.get("label") or v.get("id") or ""),
+                "label": bus_label,
                 "lat": v_lat,
                 "lon": v_lon,
                 "speed": speed_kmh,
@@ -452,6 +592,7 @@ def api_status(
                 "grad_ocupare_procent": occ_pct,
                 "status_locuri": status_locuri,
                 "in_capat_plecare": in_capat,
+                "raportari_live": live_agg["raportari_independente"] if live_agg else 0,
                 **meta,
             }
 
@@ -499,37 +640,103 @@ def api_status(
 
 
 @app.post("/api/iasi/urcari")
-def post_urcare(payload: Dict[str, Any] = Body(...)):
+def post_urcare(request: Request, payload: Dict[str, Any] = Body(...)):
+    client_ip = request.client.host if request.client else "unknown"
+    check_ip_rate_limit(client_ip)
+
+    linie = str(payload.get("linie") or "").strip()[:16]
+    route_id = str(payload.get("route_id") or "").strip()[:24]
+    obs_code = str(payload.get("aglomerat_code") or "").strip()
+    eveniment = str(payload.get("eveniment") or "urcare").strip()
+    device_id = str(payload.get("device_id") or "").strip()[:64]
+
+    if not linie or obs_code not in ALLOWED_CROWD_CODES:
+        raise HTTPException(status_code=400, detail="Date incomplete sau nivel de aglomerare invalid.")
+
+    if eveniment == "urcare" and obs_code == "coborat":
+        raise HTTPException(status_code=400, detail="Selectează unul dintre cele 4 niveluri de aglomerare.")
+
     logs = load_collected_logs()
-    entry_id = str(payload.get("id") or f"{int(time.time() * 1000)}")
+    entry_id = str(payload.get("id") or f"{int(time.time() * 1000)}")[:64]
     if any(str(item.get("id")) == entry_id for item in logs):
         return {"ok": True, "id": entry_id, "total": len(logs), "duplicate": True}
 
+    now_dt = datetime.now(TZ)
+    now_ts = now_dt.timestamp()
+    today_str = now_dt.strftime("%Y-%m-%d")
+
+    # Limitare anti-spam per dispozitiv anonim (1 raportare / linie / 8 min și max 25 / zi)
+    if device_id and eveniment == "urcare":
+        daily_count = 0
+        for item in reversed(logs):
+            if str(item.get("device_id") or "") != device_id:
+                continue
+            if item.get("data") == today_str:
+                daily_count += 1
+            if str(item.get("linie") or "") == linie and item.get("eveniment") == "urcare":
+                prev_ts = parse_iso_ts(item.get("primit_la"))
+                if prev_ts is not None and (now_ts - prev_ts) < 480:
+                    raise HTTPException(
+                        status_code=429,
+                        detail="Ai raportat deja recent pe această linie. Poți trimite din nou peste câteva minute.",
+                    )
+        if daily_count >= 25:
+            raise HTTPException(status_code=429, detail="Ai atins limita zilnică de raportări.")
+
+    # Validare proximitate față de vehicul (coordonatele brute NU sunt salvate)
+    raw_lat = payload.get("user_lat")
+    raw_lon = payload.get("user_lon")
+    try:
+        user_lat = float(raw_lat) if raw_lat is not None else None
+        user_lon = float(raw_lon) if raw_lon is not None else None
+    except (TypeError, ValueError):
+        user_lat, user_lon = None, None
+
+    requested_bus = str(payload.get("bus_nr") or "").strip()[:24]
+    prox = evaluate_vehicle_proximity(route_id, user_lat, user_lon, requested_bus)
+
+    code_meta = ALLOWED_CROWD_CODES[obs_code]
+    moved_with_vehicle = bool(payload.get("miscat_cu_vehiculul"))
+    pondere = prox["pondere"]
+    if prox["gps_verificat"] and moved_with_vehicle:
+        pondere = 1.25
+
     entry = {
         "id": entry_id,
-        "primit_la": datetime.now(TZ).isoformat(),
-        "data": payload.get("data"),
-        "ora": payload.get("ora"),
-        "zi_saptamana": payload.get("zi_saptamana"),
-        "linie": payload.get("linie"),
-        "statie": payload.get("statie"),
-        "sens_label": payload.get("sens_label"),
+        "device_id": device_id or "anon",
+        "eveniment": "coborare" if eveniment == "coborare" else "urcare",
+        "cursa_id": str(payload.get("cursa_id") or "")[:48] or None,
+        "primit_la": now_dt.isoformat(),
+        "data": today_str,
+        "ora": now_dt.strftime("%H:%M:%S"),
+        "zi_saptamana": str(payload.get("zi_saptamana") or "")[:12],
+        "linie": linie,
+        "statie": str(payload.get("statie") or "")[:80],
+        "sens_label": str(payload.get("sens_label") or "")[:120],
         "ploaie": bool(payload.get("ploaie")),
         "cursuri": bool(payload.get("cursuri")),
         "este_weekend": bool(payload.get("este_weekend")),
         "este_vacanta": bool(payload.get("este_vacanta")),
-        "aglomerat": bool(payload.get("aglomerat")),
-        "aglomerat_label": payload.get("aglomerat_label"),
-        "locuri_estimare": payload.get("locuri_estimare"),
-        "locuri_libere_num": payload.get("locuri_libere_num"),
-        "bus_nr": payload.get("bus_nr"),
+        "aglomerat": code_meta["aglomerat"],
+        "aglomerat_code": obs_code,
+        "aglomerat_label": code_meta["label"],
+        "bus_nr": prox["detected_bus_nr"],
         "estimare_model_procent": payload.get("estimare_model_procent"),
-        "nota": payload.get("nota"),
-        "contributor": str(payload.get("contributor") or "anonim")[:40],
+        "gps_verificat": prox["gps_verificat"],
+        "distanta_vehicul_m": prox["distanta_vehicul_m"],
+        "miscat_cu_vehiculul": moved_with_vehicle,
+        "pondere": pondere,
+        "nota": str(payload.get("nota") or "").strip()[:120],
     }
     logs.append(entry)
     save_collected_logs(logs)
-    return {"ok": True, "id": entry["id"], "total": len(logs)}
+    return {
+        "ok": True,
+        "id": entry["id"],
+        "gps_verificat": entry["gps_verificat"],
+        "distanta_vehicul_m": entry["distanta_vehicul_m"],
+        "total": len(logs),
+    }
 
 
 @app.get("/api/iasi/urcari")
@@ -550,10 +757,11 @@ def get_urcari_csv(
     verify_admin(token, authorization)
     logs = load_collected_logs()
     cols = [
-        "id", "primit_la", "data", "ora", "zi_saptamana", "linie", "statie",
-        "sens_label", "ploaie", "cursuri", "este_weekend", "este_vacanta",
-        "aglomerat", "aglomerat_label", "locuri_estimare", "locuri_libere_num",
-        "bus_nr", "estimare_model_procent", "nota", "contributor",
+        "id", "device_id", "eveniment", "cursa_id", "primit_la", "data", "ora",
+        "zi_saptamana", "linie", "statie", "sens_label", "ploaie", "cursuri",
+        "este_weekend", "este_vacanta", "aglomerat", "aglomerat_code",
+        "aglomerat_label", "bus_nr", "estimare_model_procent",
+        "gps_verificat", "distanta_vehicul_m", "miscat_cu_vehiculul", "pondere", "nota",
     ]
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore")
