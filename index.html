@@ -240,7 +240,6 @@
       line-height: 1.4;
     }
 
-    /* Secțiune Jurnal / Înregistrare la urcare */
     .log-header {
       display: flex;
       justify-content: space-between;
@@ -410,7 +409,6 @@
       </div>
     </div>
 
-    <!-- Secțiune nouă: Înregistrare la urcarea în autobuz -->
     <div class="card" id="boardingLogCard">
       <div class="log-header">
         <div>
@@ -472,8 +470,11 @@
   </div>
 
   <script>
-    const API_BASE = "http://127.0.0.1:8000/api/linie36/status";
-    const ROUTE_API_BASE = "http://127.0.0.1:8000/api/linie36/traseu";
+    const ORIGIN = window.location.origin.startsWith("http")
+      ? window.location.origin
+      : "http://127.0.0.1:8000";
+    const API_BASE = `${ORIGIN}/api/linie36/status`;
+    const ROUTE_API_BASE = `${ORIGIN}/api/linie36/traseu`;
     const STORAGE_KEY = "linie36_boarding_logs_v1";
 
     const COORDS_STATII = {
